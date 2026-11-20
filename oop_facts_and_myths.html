@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<!-- 객체지향 설계 : "객체지향의 사실과 오해" (조영호) 읽기 메모 정리 + 보충 -->
+<html lang="ko">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>객체지향의 사실과 오해</title>
+        <link href="./css/oop_study.css" rel="stylesheet">
+        <script src="./js/mobile_table.js" defer></script>
+        <script src="./js/mobile_code.js" defer></script>
+    </head>
+    <body>
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs></svg>
+        <p><a href="./index.html">← 대문으로</a></p>
+        <h1>객체지향의 사실과 오해</h1>
+        <p>
+            책 : <strong>객체지향의 사실과 오해</strong> (조영호) 를 읽고 메모한 내용 정리.<br/>
+            <span class="add">보충</span> 표시는 메모에 없던 내용을 보강한 부분이다. C / C++ 에 빗댄 설명을 곁들였다.
+        </p>
+
+        <!-- ============================================================ -->
+        <h2>★ 핵심 한눈에</h2>
+        <div class="key">
+            중요한 것은 <strong>클래스가 아니라 객체</strong>, <strong>데이터가 아니라 책임(행동)</strong> 이다.<br/>
+            객체지향 = <strong>올바른 객체에 올바른 책임을 할당</strong>하는 것. 객체는 <strong>협력</strong>이라는 문맥 안에서 생각한다.
+        </div>
+        <table>
+            <tr><th>용어</th><th>뜻</th></tr>
+            <tr><td><strong>협력</strong></td><td>기능을 이루기 위해 객체들이 <strong>메시지를 주고받으며</strong> 함께 일하는 것</td></tr>
+            <tr><td><strong>책임</strong></td><td>객체가 협력 안에서 <strong>해야 하는 일</strong> (하는 것 + 아는 것)</td></tr>
+            <tr><td><strong>역할</strong></td><td>책임의 묶음. 같은 역할이면 <strong>다른 객체로 바꿔 끼울 수 있다</strong> (예 : 증인) <span class="add">보충</span></td></tr>
+            <tr><td><strong>메시지</strong></td><td>다른 객체에게 보내는 <strong>"무엇을 해 달라"</strong> 는 요청</td></tr>
+            <tr><td><strong>메서드</strong></td><td>메시지를 받은 객체가 <strong>"어떻게"</strong> 처리하는지에 대한 구현</td></tr>
+        </table>
+        <div class="flow">
+            설계 순서 : <strong>메시지(무엇)</strong> → <strong>객체(누가)</strong> → 책임 · 협력 확정 → <strong>그 다음에야</strong> 클래스와 데이터
+        </div>
+
+        <!-- ============================================================ -->
+        <h2>1. 실제 세계의 은유와 그 한계</h2>
+        <p>
+            실제 세계에 빗대어(은유) 소프트웨어 객체를 이해하는 것은 <strong>시작으로는 좋다</strong>.
+            그러나 실제 세계와 소프트웨어 세계는 <strong>먼 친척</strong>에 불과할 정도로 많이 다르다.
+        </p>
+        <table>
+            <tr><th>실제 세계</th><th>소프트웨어 세계</th></tr>
+            <tr><td>앨리스가 물약을 마셔서 키가 줄어든다. 물약은 <strong>수동적</strong>이다</td><td>물약이 <strong>스스로</strong> 자기가 담고 있는 약의 양을 줄인다</td></tr>
+            <tr><td>계좌, 정기예금은 그냥 기록 (사람이 계산)</td><td>계좌가 <strong>스스로</strong> 이자를 계산한다</td></tr>
+        </table>
+        <p class="tip">
+            <span class="add">보충</span> 이렇게 수동적인 사물에 <strong>스스로 판단하고 행동하는 능력</strong>을 주는 것을 <strong>의인화</strong>라고 한다.
+            소프트웨어 객체는 실제 사물을 흉내 내는 것이 아니라, 실제 사물보다 <strong>더 똑똑한 존재</strong>로 새로 만드는 것이다.
+        </p>
+<pre><code>// C 방식 : 물약은 데이터일 뿐, 바깥 함수가 양을 줄인다
+struct Potion { int amount; };
+void drink(struct Alice *a, struct Potion *p) { p-&gt;amount -= 1; a-&gt;height -= 10; }
+
+// 객체 방식 : 물약에게 "마셔졌다" 고 알리면 물약이 스스로 양을 줄인다
+class Potion {
+    int amount;
+public:
+    int consume(int quantity) { amount -= quantity; return quantity; }
+};</code></pre>
+
+        <!-- ============================================================ -->
+        <h2>2. 클래스가 아니라 객체, 데이터가 아니라 책임</h2>
+        <ul>
+            <li>객체에는 데이터도 담기지만, 실제로 가장 중요한 것은 <strong>행동, 즉 책임</strong>이다</li>
+            <li>클래스를 중심으로 <strong>정적</strong>으로 판단하지 말고, 책임을 가진 객체에 필요한 <strong>행동</strong>을 먼저 생각하라</li>
+            <li><strong>데이터를 먼저 생각하지 말고 행동(책임)을 먼저 생각하라.</strong> 데이터 결정은 뒤로 미룬다</li>
+            <li>객체를 쓰는 이유는 <strong>다른 객체가 필요로 하는 행동을 제공하기 때문</strong>이다</li>
+        </ul>
+        <div class="key">
+            클래스는 동적인 객체들의 특성과 행위를 <strong>정적인 텍스트로 표현하기 위한 추상화 도구</strong>일 뿐이다.<br/>
+            시스템을 정적인 클래스들의 집합이 아니라 <strong>메시지를 주고받는 동적인 객체들의 집합</strong>으로 바라보라.
+        </div>
+        <p class="tip">
+            <span class="add">보충</span> C 개발자가 흔히 하는 순서는 "struct 부터 정의 → 그 struct 를 다루는 함수 작성" 이다. 이 책은 <strong>반대 순서</strong>를 권한다.
+            "누가 누구에게 무엇을 시키는가" 를 먼저 정하고, 그 일을 하는 데 <strong>필요한 만큼만</strong> 데이터를 갖게 한다.
+        </p>
+
+        <h3>추상화 : 버릴 것을 알아내라</h3>
+        <ul>
+            <li>현상은 복잡하다. <strong>법칙은 단순하다</strong></li>
+            <li>행동(책임)을 먼저 생각하고, <strong>나머지는 잘라 내라</strong>. 무엇을 버릴지 아는 것이 추상화다</li>
+            <li>예 : 지하철 노선도는 실제 거리와 모양을 버리고 <strong>역의 순서와 환승</strong>만 남겼기 때문에 쓰기 쉽다 <span class="add">보충</span></li>
+        </ul>
+
+        <!-- ============================================================ -->
+        <h2>3. 협력 · 책임 · 역할 : 이상한 나라의 재판</h2>
+        <figure class="diagram"><svg viewBox="0 0 360 215" role="img" aria-label="재판 협력">
+            <rect class="green" x="5" y="20" width="100" height="36" rx="6"/><text x="55" y="43" text-anchor="middle" class="b">왕 (재판관)</text>
+            <rect class="green" x="255" y="20" width="100" height="36" rx="6"/><text x="305" y="43" text-anchor="middle" class="b">하얀 토끼</text>
+            <rect class="yellow" x="120" y="140" width="120" height="36" rx="6"/><text x="180" y="163" text-anchor="middle" class="b">모자장수 (증인)</text>
+            <path class="line" d="M105,38 H253"/><text x="180" y="31" text-anchor="middle" class="sm">① 증인을 불러라</text>
+            <path class="line" d="M300,56 L222,138"/><text x="276" y="106" class="sm">② 입장하라</text>
+            <path class="line" d="M60,56 L140,138"/><text x="12" y="106" class="sm">③ 증언하라</text>
+            <text x="180" y="202" text-anchor="middle" class="sm">요리사, 앨리스도 같은 '증인' 역할을 할 수 있다</text>
+        </svg><figcaption>재판이라는 협력 : 각 객체는 받은 메시지(요청)에 대한 책임만 진다</figcaption></figure>
+        <ul>
+            <li>재판관(왕, 여왕) → 토끼 → 증인(모자장수, 요리사, 앨리스) 이 <strong>메시지로 협력</strong>한다</li>
+            <li>왕은 모자장수가 <strong>어떻게</strong> 증언하는지 모른다. "증언하라" 는 <strong>무엇</strong>만 요청한다</li>
+            <li>증언하라는 메시지를 받을 수 있으면 누구든 <strong>증인 역할</strong>을 할 수 있다 → 역할은 <strong>대체 가능</strong>하다 <span class="add">보충</span></li>
+        </ul>
+        <div class="key">
+            협력에 따라 흐르는 객체의 책임을 생각하라.<br/>
+            <strong>책임과 협력의 집합이 결정된 후에야</strong> 클래스와 데이터가 무대 위에 등장할 수 있다.<br/>
+            객체지향 애플리케이션을 구현한다는 것은 <strong>협력이라는 문맥 안에서</strong> 객체를 생각하는 것이다.
+        </div>
+
+        <!-- ============================================================ -->
+        <h2>4. 책임 주도 설계 (RDD, Responsibility-Driven Design)</h2>
+        <ul>
+            <li>협력에 필요한 책임들을 식별하고, 적합한 객체에게 책임을 할당하는 방식으로 애플리케이션을 설계한다</li>
+            <li>객체의 <strong>책임을 중심으로</strong> 시스템을 구축한다</li>
+        </ul>
+        <div class="flow">
+            <strong>객체지향 시스템을 설계하는 절차</strong>
+            <ol>
+                <li>시스템이 사용자에게 제공해야 하는 기능인 <strong>시스템 책임</strong>을 파악한다</li>
+                <li>시스템 책임을 <strong>더 작은 책임으로 분할</strong>한다</li>
+                <li>분할된 책임을 수행할 수 있는 적절한 <strong>객체 또는 역할</strong>을 찾아 책임을 할당한다</li>
+                <li>객체가 책임을 수행하는 중에 다른 객체의 도움이 필요하면, 이를 책임질 적절한 객체 또는 역할을 찾는다</li>
+                <li>해당 객체 또는 역할에게 책임을 할당함으로써 <strong>두 객체가 협력</strong>하게 한다</li>
+            </ol>
+        </div>
+        <h3>What / Who 사이클</h3>
+        <ul>
+            <li><strong>어떤 행위(What)</strong> 를 수행할지 먼저 정하고, 그 다음에 <strong>누가(Who)</strong> 수행할지 정한다</li>
+            <li>여기서 "어떤 행위" 가 바로 <strong>메시지</strong>다. 메시지가 객체를 고른다</li>
+        </ul>
+        <p class="tip">
+            <span class="add">보충</span> 반대로 "객체(누가)를 먼저 정하고 그 객체가 무엇을 할지" 를 정하면, 객체가 가진 <strong>데이터</strong>에 맞춰 메시지를 만들게 되어
+            <code>getX()</code>, <code>setX()</code> 만 잔뜩 있는 설계가 되기 쉽다.
+        </p>
+
+        <!-- ============================================================ -->
+        <h2>5. 책임의 크기 : 무엇을 할지 말하고, 어떻게는 맡긴다</h2>
+        <table>
+            <tr><th>왕이 모자장수에게 주는 책임</th><th>문제</th></tr>
+            <tr><td>목격했던 장면을 떠올려라 → 떠오르는 기억을 시간 순서대로 재구성하라 → 말로 간결하게 표현하라</td><td><strong>너무 구체적</strong> : 모자장수의 자유(방법)를 지나치게 제한한다</td></tr>
+            <tr><td>말해라</td><td><strong>너무 추상적</strong> : 무엇을 위한 협력인지 알 수 없다</td></tr>
+            <tr><td><strong>증언하라</strong> ✓</td><td>방법은 모자장수에게 맡기고, 의도(증언)는 뚜렷하다</td></tr>
+        </table>
+        <div class="key">
+            책임은 객체의 <strong>자율성을 보장할 수 있을 정도로 충분히 추상적</strong>이면서,
+            <strong>협력의 의도를 뚜렷하게 표현할 수 있을 정도로 구체적</strong>이어야 한다.<br/>
+            → 책임은 <strong>어떻게(How)</strong> 가 아니라 <strong>무엇(What)</strong> 을 해야 하는지를 설명한다.
+        </div>
+
+        <!-- ============================================================ -->
+        <h2>6. 메시지와 메서드, 그리고 다형성</h2>
+        <p>메시지 전송을 메서드 호출 형태로 나타내면 :</p>
+<pre><code>모자장수.증언하라(어제, 왕국)
+//  수신자   메시지    인자 (요청을 수행하는 데 필요한 추가 정보)</code></pre>
+        <ul>
+            <li>객체지향 프로그래밍에서 행동은 책임을 지닌 객체에게 <strong>전송된 메시지에 의해 시작</strong>된다</li>
+            <li>메시지는 행동에 대한 <strong>요청</strong>이고, 필요한 추가 정보는 <strong>인자</strong>로 전달한다</li>
+            <li>객체가 수신할 수 있는 <strong>메시지의 모양</strong>이 객체가 수행할 <strong>책임의 모양</strong>을 결정한다</li>
+        </ul>
+        <table>
+            <tr><th></th><th>메시지</th><th>메서드</th></tr>
+            <tr><td>질문</td><td>무엇을 해 달라는가 (What)</td><td>어떻게 할 것인가 (How)</td></tr>
+            <tr><td>정하는 쪽</td><td>보내는 쪽과 받는 쪽의 약속</td><td>받는 객체가 스스로</td></tr>
+            <tr><td>C++ 로</td><td>함수 선언 (<code>virtual void testify(...)</code>)</td><td>각 클래스의 함수 구현</td></tr>
+        </table>
+
+        <h3>다형성</h3>
+        <ul>
+            <li><strong>같은 메시지</strong>라도 받는 객체에 따라 <strong>서로 다른 메서드</strong>로 처리할 수 있다</li>
+            <li>어떻게 처리하든 <strong>보내는 쪽 관점에서는 모두 같은 책임</strong>을 수행하는 것이다</li>
+        </ul>
+<pre><code>class Witness {                        // 역할 = 인터페이스
+public:
+    virtual void testify(Date when, Place where) = 0;
+};
+class Hatter : public Witness { void testify(Date, Place) override { /* 모자장수 방식 */ } };
+class Cook   : public Witness { void testify(Date, Place) override { /* 요리사 방식 */ } };
+
+void trial(Witness &w) { w.testify(yesterday, kingdom); }   // 왕은 누가 오든 상관없다</code></pre>
+        <p class="tip">
+            <span class="add">보충</span> C 로 치면 <code>struct Witness { void (*testify)(Date, Place); };</code> 처럼 <strong>함수 포인터 테이블</strong>을 두고,
+            어떤 함수를 꽂느냐에 따라 동작이 바뀌는 것과 같다. C++ 의 <code>virtual</code> 은 이 함수 포인터 테이블(vtable)을 컴파일러가 대신 만들어 주는 것이다.
+        </p>
+
+        <h3>메시지는 어떻게 전달되나 <span class="add">보충</span></h3>
+        <p>"메시지" 는 <strong>개념</strong>이고, 실제로 실어 나르는 방법은 <strong>구현의 선택</strong>이다.</p>
+        <table>
+            <tr><th>전달 방식</th><th>예</th><th>특징</th></tr>
+            <tr><td>멤버 함수 호출</td><td><code>hatter.testify()</code></td><td>동기, 가장 빠르고 단순</td></tr>
+            <tr><td>메시지 큐 + 다른 스레드</td><td>액터 모델 (Erlang, Akka)</td><td>비동기, 경쟁 조건 주의</td></tr>
+            <tr><td>IPC</td><td>파이프, 공유 메모리, 소켓</td><td>프로세스 경계, 데이터 복사</td></tr>
+            <tr><td>네트워크</td><td>HTTP, gRPC, Kafka</td><td>직렬화, 지연, <strong>부분 실패</strong>(타임아웃, 재시도)</td></tr>
+        </table>
+        <p class="tip">
+            보내는 쪽이 받는 쪽의 처리 방식(그리고 전달 방식)을 <strong>몰라도 되게</strong> 하는 것이 자율성이다.
+            다만 네트워크로 갈수록 실패 방식이 달라지므로, 시스템 아키텍처 노트의 재시도 · 멱등성 · 중복 방지가 필요해진다.
+        </p>
+
+        <!-- ============================================================ -->
+        <h2>7. 묻지 말고 시켜라 (Tell, Don't Ask)</h2>
+        <ul>
+            <li>상대의 상태를 <strong>물어서</strong> 내가 판단하지 말고, 상대에게 <strong>시켜서</strong> 상대가 스스로 판단하게 하라</li>
+            <li>묻지 말고 시켜라 스타일은 <strong>객체의 자율성을 보장</strong>한다</li>
+        </ul>
+<pre><code>// 묻는 방식 : 계좌의 상태를 꺼내서 바깥이 판단하고 바꾼다
+if (account.getBalance() &gt;= amount)
+    account.setBalance(account.getBalance() - amount);
+
+// 시키는 방식 : 잔액 확인과 차감은 계좌가 스스로
+account.withdraw(amount);</code></pre>
+        <p class="tip">
+            <span class="add">보충</span> 묻는 방식은 "잔액이 부족하면 출금 불가" 라는 규칙이 <strong>계좌를 쓰는 모든 곳</strong>에 흩어진다.
+            시키는 방식은 규칙이 <code>withdraw()</code> <strong>한 곳</strong>에만 있다. 규칙이 바뀌어도(예 : 마이너스 통장) 계좌 안만 고치면 된다.
+        </p>
+
+        <h3>공용 인터페이스</h3>
+        <ul>
+            <li>외부에 공개된 인터페이스를 <strong>공용 인터페이스</strong>라 한다. 내부에서만 쓰는 <strong>사적인 인터페이스</strong>와 구분된다 (C++ 의 <code>public</code> / <code>private</code>)</li>
+            <li>객체가 <strong>자기 스스로에게</strong> 뭔가를 요청할 때도 메시지를 전송해야 한다 (<code>this-&gt;calculate()</code>)</li>
+        </ul>
+
+        <!-- ============================================================ -->
+        <h2>8. 자율적인 책임이 협력의 품질을 결정한다</h2>
+        <ol>
+            <li>자율적인 책임은 <strong>협력을 단순</strong>하게 만든다</li>
+            <li>자율적인 책임은 모자장수의 <strong>외부와 내부를 명확하게 분리</strong>한다</li>
+            <li>책임이 자율적이면 <strong>내부 방법을 바꿔도 외부에 영향이 없다</strong>. 변경의 파급효과가 객체 내부로 캡슐화되어 두 객체 간의 결합도가 낮아진다</li>
+            <li>자율적인 책임은 <strong>협력 대상을 다양하게 선택</strong>할 수 있는 유연성을 준다</li>
+            <li>책임이 자율적일수록 <strong>객체의 역할을 이해하기 쉬워</strong>진다</li>
+        </ol>
+        <div class="key">
+            책임이 자율적일수록 적절하게 <strong>추상화</strong>되고, <strong>응집도가 높아지고 결합도가 낮아지며</strong>, <strong>캡슐화</strong>가 증진되고,
+            인터페이스와 구현이 명확히 분리되며, 설계의 유연성과 재사용성이 향상된다.
+        </div>
+        <table>
+            <tr><th>용어 <span class="add">보충</span></th><th>뜻</th><th>좋은 쪽</th></tr>
+            <tr><td>응집도</td><td>한 객체 안의 것들이 <strong>같은 목적</strong>으로 모여 있는 정도</td><td>높을수록</td></tr>
+            <tr><td>결합도</td><td>한 객체가 바뀔 때 <strong>다른 객체도 바뀌어야 하는</strong> 정도</td><td>낮을수록</td></tr>
+            <tr><td>캡슐화</td><td>내부(데이터, 방법)를 숨기고 <strong>공용 인터페이스</strong>로만 만나게 하는 것</td><td>강할수록</td></tr>
+        </table>
+        <p class="tip">
+            👉 C 에서도 헤더(.h)에는 함수 선언과 불완전 타입(<code>typedef struct Account Account;</code>)만 두고, 구조체 내용은 .c 에 숨기는 기법(opaque pointer)이 같은 캡슐화다.
+        </p>
+
+        <!-- ============================================================ -->
+        <h2>9. 기능이 아니라 안정적인 구조를 따르라</h2>
+        <p>자주 변경되는 <strong>기능</strong>이 아니라 <strong>안정적인 구조</strong>를 따라 역할, 책임, 협력을 구성하라.</p>
+        <figure class="diagram"><svg viewBox="0 0 360 150" role="img" aria-label="기능 분해와 객체지향 비교">
+            <text x="88" y="16" text-anchor="middle" class="b">기능 분해</text>
+            <rect class="red" x="48" y="26" width="80" height="24" rx="4"/><text x="88" y="42" text-anchor="middle" class="sm">메인 기능</text>
+            <rect class="red" x="4" y="80" width="52" height="24" rx="4"/><text x="30" y="96" text-anchor="middle" class="sm">기능 A</text>
+            <rect class="red" x="62" y="80" width="52" height="24" rx="4"/><text x="88" y="96" text-anchor="middle" class="sm">기능 B</text>
+            <rect class="red" x="120" y="80" width="52" height="24" rx="4"/><text x="146" y="96" text-anchor="middle" class="sm">기능 C</text>
+            <path class="plain" d="M88,50 L30,80 M88,50 V80 M88,50 L146,80"/>
+            <text x="88" y="130" text-anchor="middle" class="sm" style="fill:#d33">기능 변경 → 트리 전체 수정</text>
+            <path class="plain" d="M180,8 V142" style="stroke:#ccc"/>
+            <text x="272" y="16" text-anchor="middle" class="b">객체지향</text>
+            <rect class="green" x="194" y="30" width="72" height="24" rx="4"/><text x="230" y="46" text-anchor="middle" class="sm">정기예금</text>
+            <rect class="green" x="280" y="30" width="72" height="24" rx="4"/><text x="316" y="46" text-anchor="middle" class="sm">계좌</text>
+            <rect class="green" x="237" y="80" width="72" height="24" rx="4"/><text x="273" y="96" text-anchor="middle" class="sm">이자율</text>
+            <path class="plain" d="M266,42 H280 M316,54 L290,80"/>
+            <text x="272" y="130" text-anchor="middle" class="sm" style="fill:#1e7a3c">기능 변경 → 객체 구조 유지</text>
+        </svg><figcaption>기능은 자주 바뀌고, 도메인의 개념(객체 구조)은 잘 안 바뀐다</figcaption></figure>
+        <table>
+            <tr><th></th><th>전통적인 기능 분해</th><th>객체지향</th></tr>
+            <tr><td>중심</td><td>자주 바뀌는 <strong>기능</strong></td><td>잘 안 바뀌는 <strong>객체 구조</strong></td></tr>
+            <tr><td>방법</td><td>기능을 더 작은 기능으로 쪼갠다 (위 → 아래). 구조가 기능을 따른다</td><td>기능을 객체들의 <strong>책임으로 분배</strong>한다. 기능이 구조를 따른다</td></tr>
+            <tr><td>기능이 바뀌면</td><td>기능의 축을 따라 설계된 소프트웨어 <strong>전체가 요동친다</strong></td><td>객체 간의 <strong>구조는 그대로</strong> 유지된다</td></tr>
+        </table>
+        <p class="tip">
+            <span class="add">보충</span> C 로 큰 프로그램을 짤 때 <code>main()</code> → <code>process()</code> → <code>step1()</code>, <code>step2()</code> … 로 쪼개는 방식이 기능 분해다.
+            작은 프로그램에는 이게 더 간단하다. 문제는 요구사항이 계속 바뀌는 큰 시스템에서 생긴다.
+        </p>
+
+        <!-- ============================================================ -->
+        <h2>10. 유스케이스와 도메인 모델</h2>
+        <h3>유스케이스</h3>
+        <ul>
+            <li>유스케이스는 <strong>설계 기법도, 객체지향 기법도 아니다</strong></li>
+            <li>사용자가 바라보는 시스템의 <strong>외부 관점</strong>만 표현한다</li>
+            <li>기능적 요구사항을 <strong>사용자의 목표</strong>라는 문맥으로 묶기 위한 정리 기법일 뿐이다</li>
+        </ul>
+        <div class="flow">
+            <strong>유스케이스명 : 중도해지 이자액을 계산한다</strong><br/>
+            일차 액터 : 예금주<br/>
+            주요 성공 시나리오
+            <ol>
+                <li>예금주가 정기예금 계좌를 선택한다</li>
+                <li>시스템은 정기예금 계좌 정보를 보여 준다</li>
+                <li>예금주가 금일 기준으로 예금을 해지할 경우 지급받을 수 있는 이자 계산을 요청한다</li>
+                <li>시스템은 중도 해지 시 받을 수 있는 이자를 계산한 후 결과를 사용자에게 제공한다</li>
+            </ol>
+            확장 : 3.a. 사용자는 해지 일자를 다른 일자로 입력할 수 있다
+        </div>
+
+        <h3>유스케이스 → 도메인 모델의 객체 책임으로</h3>
+        <p>
+            변경에 유연한 소프트웨어를 만들려면, 유스케이스에 정리된 시스템의 기능을
+            <strong>도메인 모델을 기반으로 한 객체들의 책임으로 분배</strong>해야 한다.
+        </p>
+        <figure class="diagram"><svg viewBox="0 0 360 235" role="img" aria-label="중도해지 이자 계산 협력">
+            <rect class="gray" x="20" y="10" width="130" height="30" rx="5"/><text x="85" y="30" text-anchor="middle" class="sm b">예금주 (사용자)</text>
+            <rect class="green" x="20" y="70" width="130" height="30" rx="5"/><text x="85" y="90" text-anchor="middle" class="sm b">정기예금</text>
+            <rect class="green" x="20" y="130" width="130" height="30" rx="5"/><text x="85" y="150" text-anchor="middle" class="sm b">계좌</text>
+            <rect class="yellow" x="20" y="190" width="130" height="30" rx="5"/><text x="85" y="210" text-anchor="middle" class="sm b">이자율</text>
+            <path class="line" d="M85,40 V68"/><text x="95" y="59" class="sm">이자를 계산하라(해지일자)</text>
+            <path class="line" d="M85,100 V128"/><text x="95" y="119" class="sm">이자를 계산하라(해지일자)</text>
+            <path class="line" d="M85,160 V188"/><text x="95" y="179" class="sm">이자를 계산하라(금액, 기간)</text>
+            <text x="160" y="210" class="sm" style="fill:#1e7a3c">← 이자 계산에 필요한 정보를 가진 객체</text>
+        </svg><figcaption>같은 메시지를 따라 책임이 정보를 가진 객체까지 흘러간다</figcaption></figure>
+        <ul>
+            <li>정기예금, 계좌 같은 도메인 개념을 <strong>스스로 상태와 행위를 관리하는 자율적인 객체</strong>로 본다</li>
+            <li>실제 세계에서는 수동적인 존재라도, 소프트웨어 객체가 되면 <strong>스스로 판단하고 행동</strong>한다 (1번의 물약과 같다)</li>
+        </ul>
+        <div class="key">
+            왜 이자 계산 책임을 <strong>이자율</strong> 객체에 주는가?<br/>
+            책임 할당의 기본 원칙 : <strong>책임을 수행하는 데 필요한 정보를 가진 객체에게 그 책임을 할당</strong>한다.
+        </div>
+        <p class="tip">
+            <span class="add">보충</span> 이 원칙을 GRASP 패턴에서는 <strong>정보 전문가(Information Expert)</strong> 패턴이라 부른다.
+            데이터와 그 데이터를 쓰는 행동을 <strong>한 객체에 같이</strong> 두면, 데이터를 밖으로 꺼낼(getter) 필요가 줄고 7번의 "묻지 말고 시켜라" 도 자연스럽게 지켜진다.
+        </p>
+
+        <!-- ============================================================ -->
+        <h2>11. 커피숍 예제 : 객체 사이의 관계</h2>
+        <figure class="diagram"><svg viewBox="0 0 360 205" role="img" aria-label="커피숍 객체 관계">
+            <rect class="box" x="10" y="20" width="90" height="32" rx="5"/><text x="55" y="41" text-anchor="middle" class="b">손님</text>
+            <rect class="box" x="135" y="20" width="90" height="32" rx="5"/><text x="180" y="41" text-anchor="middle" class="b">메뉴판</text>
+            <rect class="box" x="265" y="20" width="90" height="32" rx="5"/><text x="310" y="41" text-anchor="middle" class="b">메뉴 항목</text>
+            <rect class="box" x="10" y="110" width="90" height="32" rx="5"/><text x="55" y="131" text-anchor="middle" class="b">바리스타</text>
+            <rect class="box" x="135" y="110" width="90" height="32" rx="5"/><text x="180" y="131" text-anchor="middle" class="b">커피</text>
+            <path class="plain" d="M100,36 H135"/>
+            <path d="M225,36 L233,31 L241,36 L233,41 Z" style="fill:#555;stroke:#555"/>
+            <path class="plain" d="M241,36 H265"/><text x="253" y="64" text-anchor="middle" class="sm">4개</text>
+            <path class="plain" d="M55,52 V110"/>
+            <path class="plain" d="M100,126 H135"/>
+            <text x="20" y="170" class="sm">◆ 포함(합성) : 메뉴판이 메뉴 항목들을 가진다</text>
+            <text x="20" y="190" class="sm">─ 연관 : 포함은 아니지만 서로 알고 있어야 한다</text>
+        </svg><figcaption>커피숍의 객체 관계 (메뉴판은 메뉴 항목 4개를 포함)</figcaption></figure>
+        <table>
+            <tr><th>관계</th><th>객체</th><th>뜻</th></tr>
+            <tr><td>포함 (합성)</td><td>메뉴판 ◆─ 메뉴 항목 (4개)</td><td>메뉴판이 메뉴 항목들을 <strong>가지고 있다</strong></td></tr>
+            <tr><td rowspan="3">연관</td><td>손님 ─ 메뉴판</td><td>손님이 메뉴판에서 메뉴를 고른다</td></tr>
+            <tr><td>바리스타 ─ 손님</td><td>손님이 바리스타에게 주문한다</td></tr>
+            <tr><td>바리스타 ─ 커피</td><td>바리스타가 커피를 만든다</td></tr>
+        </table>
+        <h3>협력 : 커피 주문 <span class="add">보충</span></h3>
+        <table>
+            <tr><th>보내는 객체</th><th>메시지</th><th>받는 객체</th></tr>
+            <tr><td>손님</td><td>메뉴 항목을 찾아라 (메뉴 이름)</td><td>메뉴판</td></tr>
+            <tr><td>손님</td><td>커피를 제조하라 (메뉴 항목)</td><td>바리스타</td></tr>
+            <tr><td>바리스타</td><td>생성하라</td><td>커피</td></tr>
+        </table>
+<pre><code>class MenuItem {                       // 데이터는 마지막에 : 이름과 가격
+    std::string name; int price;
+public:
+    const std::string&amp; getName() const { return name; }
+};
+
+class Menu {
+    std::vector&lt;MenuItem&gt; items;      // 포함(합성) : 메뉴판이 메뉴 항목을 가진다
+public:
+    const MenuItem* choose(const std::string&amp; name) const;   // "메뉴 항목을 찾아라"
+};
+
+class Coffee {
+public:
+    explicit Coffee(const MenuItem&amp; item);                   // "생성하라"
+};
+
+class Barista {
+public:
+    Coffee makeCoffee(const MenuItem&amp; item) { return Coffee(item); }   // "커피를 제조하라"
+};
+
+class Customer {
+public:
+    void order(const std::string&amp; name, const Menu&amp; menu, Barista&amp; barista) {
+        const MenuItem* item = menu.choose(name);   // 연관 : 손님은 메뉴판을 안다
+        Coffee coffee = barista.makeCoffee(*item);  // 연관 : 손님은 바리스타를 안다
+    }
+};</code></pre>
+        <p class="tip">
+            👉 클래스를 먼저 만든 게 아니라 <strong>메시지(찾아라, 제조하라, 생성하라)</strong> 를 먼저 정하고, 그 메시지를 받을 객체에 메서드로 넣은 것이다.
+            포함은 <strong>멤버 변수</strong>(<code>std::vector&lt;MenuItem&gt;</code>), 연관은 <strong>참조나 인자</strong>로 아는 관계로 나타냈다.
+        </p>
+
+        <!-- ============================================================ -->
+        <h2>복습 퀴즈 (눌러서 답 확인)</h2>
+        <details>
+            <summary>1. 이 책이 말하는 객체지향에서 가장 중요한 것 2가지는?</summary>
+            <p>클래스가 아니라 객체, 데이터가 아니라 책임(행동). 객체지향은 올바른 객체에 올바른 책임을 할당하는 것이다.</p>
+        </details>
+        <details>
+            <summary>2. 실제 세계의 물약과 소프트웨어 세계의 물약은 어떻게 다른가?</summary>
+            <p>실제 물약은 수동적이지만, 소프트웨어 물약은 스스로 자기 양을 줄이는 자율적인 존재다 (의인화).</p>
+        </details>
+        <details>
+            <summary>3. 클래스와 데이터는 언제 결정하나?</summary>
+            <p>책임과 협력의 집합이 결정된 후. 데이터 결정은 뒤로 미루고 행위를 먼저 고려한다.</p>
+        </details>
+        <details>
+            <summary>4. What / Who 사이클이란?</summary>
+            <p>어떤 행위(메시지)를 할지 먼저 정하고, 그 다음에 누가 할지(객체) 정하는 것. 메시지가 객체를 고른다.</p>
+        </details>
+        <details>
+            <summary>5. "말해라" 와 "목격 장면을 떠올려라 → 재구성하라 → 표현하라" 는 각각 무엇이 문제인가?</summary>
+            <p>"말해라" 는 너무 추상적이라 협력의 의도가 안 보이고, 뒤의 것은 너무 구체적이라 모자장수의 자율성을 제한한다. "증언하라" 가 적절하다.</p>
+        </details>
+        <details>
+            <summary>6. 메시지와 메서드의 차이는?</summary>
+            <p>메시지는 무엇을 해 달라는 요청(What), 메서드는 받은 객체가 그것을 어떻게 처리하는지에 대한 구현(How).</p>
+        </details>
+        <details>
+            <summary>7. 다형성을 보내는 쪽 관점에서 설명하면?</summary>
+            <p>같은 메시지를 보내면 받는 객체마다 다른 방식으로 처리하지만, 보내는 쪽에게는 모두 같은 책임을 수행하는 것이다.</p>
+        </details>
+        <details>
+            <summary>8. 묻지 말고 시켜라의 예를 들면?</summary>
+            <p>잔액을 getBalance 로 물어서 바깥에서 빼지 말고, account.withdraw(amount) 로 시켜서 계좌가 스스로 판단하게 한다.</p>
+        </details>
+        <details>
+            <summary>9. 자율적인 책임이 높이는 것과 낮추는 것은?</summary>
+            <p>응집도·캡슐화·유연성·재사용성은 높이고, 결합도와 변경의 파급효과는 낮춘다.</p>
+        </details>
+        <details>
+            <summary>10. 기능 분해와 객체지향의 차이는?</summary>
+            <p>기능 분해는 자주 바뀌는 기능을 중심으로 쪼개 기능이 바뀌면 전체가 흔들린다. 객체지향은 안정적인 객체 구조에 기능을 책임으로 분배해 구조가 유지된다.</p>
+        </details>
+        <details>
+            <summary>11. 유스케이스는 설계 기법인가?</summary>
+            <p>아니다. 사용자 목표를 중심으로 기능 요구사항을 묶는 정리 기법일 뿐이고, 시스템의 외부 관점만 표현한다.</p>
+        </details>
+        <details>
+            <summary>12. 이자 계산 책임을 이자율 객체에 주는 이유는?</summary>
+            <p>책임을 수행하는 데 필요한 정보를 가진 객체에게 책임을 할당하는 것이 기본 원칙이기 때문 (정보 전문가 패턴).</p>
+        </details>
+        <details>
+            <summary>13. 커피숍에서 포함과 연관의 차이는?</summary>
+            <p>포함(합성)은 메뉴판이 메뉴 항목을 가지는 관계, 연관은 손님과 메뉴판·바리스타처럼 포함하지는 않지만 서로 알아야 하는 관계.</p>
+        </details>
+
+        <p><a href="./index.html">← 대문으로</a></p>
+    </body>
+</html>
