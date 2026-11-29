@@ -273,6 +273,43 @@ int deep_equal(struct State *a, struct State *b, size_t n) {
             <li>React 가 깊은 비교를 안 하는 이유는 <strong>비용</strong> 때문이다. 큰 배열 · 객체를 매번 끝까지 비교하면, 비교가 다시 그리는 것보다 더 느릴 수 있다</li>
             <li>대신 React 는 "state 를 바꿀 때는 <strong>새 배열 · 새 객체를 만들어라</strong>. 그러면 <strong>주소만 보고도</strong> 바뀐 걸 알 수 있다" 는 규칙을 쓴다 (아래 ⚠)</li>
         </ul>
+
+        <h3>얕다 / 깊다 = "안으로 들어가느냐" (값 vs 주소가 아니다)</h3>
+        <p>
+            "얕은 비교 = 값 비교, 깊은 비교 = 주소 비교" 로 헷갈리기 쉬운데 <strong>반대에 가깝다</strong>.
+            더 정확히는 값이냐 주소냐를 고르는 게 아니라, <strong>배열 · 객체를 만났을 때 안으로 들어가느냐</strong>의 차이다.
+        </p>
+        <table>
+            <tr><th></th><th>문자열 · 숫자 · 불린</th><th>배열 · 객체</th><th>C 로 치면</th></tr>
+            <tr><td><strong>얕은 비교</strong></td><td>값 비교</td><td><strong>주소</strong>만 비교 (안 들어감)</td><td>포인터 <code>p1 == p2</code></td></tr>
+            <tr><td><strong>깊은 비교</strong></td><td>값 비교 (같음)</td><td>안으로 들어가 <strong>내용</strong>까지 비교</td><td><code>memcmp(p1, p2, n)</code></td></tr>
+        </table>
+        <ul>
+            <li>문자열 · 숫자는 <strong>들어갈 안쪽이 없는 값</strong>이라 <code>===</code> 한 번이면 끝난다. 그래서 얕은 비교든 깊은 비교든 <strong>똑같이 값으로</strong> 비교된다</li>
+            <li>차이는 <strong>배열 · 객체(C 의 포인터)를 만났을 때만</strong> 생긴다</li>
+            <li>얕은 복사(포인터만 복사) / 깊은 복사(가리키는 내용까지 새로 복사) 의 "얕다 / 깊다" 와 같은 뜻이다</li>
+        </ul>
+<pre><code>struct State { int num; int *arr; };
+
+/* 얕은 비교 */
+a.num == b.num                  /* int : 값 비교. 들어갈 곳이 없으니 이게 전부 */
+a.arr == b.arr                  /* 포인터 : 주소 비교. 가리키는 곳으로 안 따라감 */
+
+/* 깊은 비교 */
+a.num == b.num                  /* int : 똑같이 값 비교 */
+memcmp(a.arr, b.arr, n) == 0    /* 포인터 : 따라 들어가 내용 비교  ← 여기만 다르다 */</code></pre>
+
+        <h3>그러면 PureComponent 가 문자열을 값으로 비교한 건 깊은 비교 아닌가?</h3>
+        <p>아니다. 문자열 버튼은 <strong>두 방식의 결과가 같아서</strong> 어느 쪽인지 구분할 수 없다. 둘을 가르는 건 <strong>배열 버튼</strong>이다.</p>
+        <table>
+            <tr><th>예제 28 버튼</th><th>얕은 비교라면</th><th>깊은 비교라면</th><th>실제 결과</th></tr>
+            <tr><td>문자열 <code>'react'</code> → <code>'react'</code></td><td>같음 → 건너뜀</td><td>같음 → 건너뜀</td><td>건너뜀</td></tr>
+            <tr><td>내용이 같은 <strong>새 배열</strong></td><td>주소 다름 → <strong>render</strong></td><td>내용 같음 → <strong>건너뜀</strong></td><td><strong>render</strong> ✓</td></tr>
+        </table>
+        <div class="key">
+            배열 버튼에서 다시 그렸다 → <strong>주소만 봤다</strong> → PureComponent 는 <strong>얕은 비교</strong>다.<br/>
+            PureComponent 는 각 항목을 <code>===</code> 로 <strong>한 번씩만</strong> 비교한다. 문자열 · 숫자는 그 한 번이 곧 값 비교이고, 배열 · 객체는 그 한 번이 주소 비교다.
+        </div>
         <div class="key">
             ⚠ PureComponent 에서 흔한 버그 <span class="add">보충</span> : 배열을 <strong>직접 고치고</strong>(<code>push</code>) 같은 배열을 setState 하면, 주소가 같아서 <strong>다시 그리지 않는다</strong>.
 <pre><code>this.state.list.push('new');
@@ -341,6 +378,14 @@ this.setState({ list: [...this.state.list, 'new'] });   // ✓ 전개 연산자�
         <details>
             <summary>12. React 가 깊은 비교를 하지 않는 이유와 대신 쓰는 규칙은?</summary>
             <p>큰 데이터를 매번 끝까지 비교하는 비용이 크기 때문. 대신 state 를 바꿀 때 새 배열·새 객체를 만들어 넣으면 주소 비교만으로 변경을 알 수 있다.</p>
+        </details>
+        <details>
+            <summary>13. 얕은 비교 = 값 비교, 깊은 비교 = 주소 비교 인가?</summary>
+            <p>아니다. 차이는 배열·객체를 만났을 때 안으로 들어가느냐다. 얕은 비교는 주소만 보고(포인터 ==), 깊은 비교는 내용까지 본다(memcmp). 문자열·숫자는 둘 다 값으로 비교한다.</p>
+        </details>
+        <details>
+            <summary>14. PureComponent 가 문자열을 값으로 비교했으니 깊은 비교 아닌가?</summary>
+            <p>아니다. 문자열은 얕은 비교에서도 값으로 비교된다. 구분은 배열 버튼으로 한다 : 내용이 같은 새 배열에서 다시 그렸으므로 주소만 본 얕은 비교다.</p>
         </details>
 
         <h2>다음에 배울 것</h2>
