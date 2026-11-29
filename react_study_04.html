@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<!-- React 스터디 4단락 : state (예제 24~28). 교재 "초보자를 위한 리액트 200제" 를 Vite + React 19 로 실습 -->
+<html lang="ko">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>React 4단락 - state</title>
+        <link href="./css/react_study.css" rel="stylesheet">
+        <script src="./js/mobile_table.js" defer></script>
+        <script src="./js/mobile_code.js" defer></script>
+        <link href="./css/theme.css" rel="stylesheet">
+        <script src="./js/theme.js"></script>
+    </head>
+    <body>
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs></svg>
+        <p><a href="./index.html">← 대문으로</a> | <a href="./react_study.html">React 스터디 목록</a> | <a href="./react_study_03.html">← 3단락</a></p>
+        <h1>React 스터디 4단락 : state</h1>
+        <p>
+            교재 : <strong>초보자를 위한 리액트 200제</strong> 예제 24~28 (실습은 <strong>Vite + React 19</strong>).<br/>
+            실습 코드 : <a href="https://github.com/tiranoinpop/react_study">github.com/tiranoinpop/react_study</a><br/>
+            <span class="add">보충</span> 표시는 공부 노트에 없던 내용을 보강한 부분이다.
+        </p>
+
+        <!-- ============================================================ -->
+        <h2>★ 핵심 : state 를 바꾸는 법과 다시 그리는 기준</h2>
+        <table>
+            <tr><th>바꾸는 법</th><th>값</th><th>render() 호출</th><th>화면</th></tr>
+            <tr><td><code>this.state.x = v</code></td><td>바뀜</td><td>✗</td><td>그대로 (예전 값)</td></tr>
+            <tr><td><code>this.state.x = v</code> + <code>this.forceUpdate()</code></td><td>바뀜</td><td>✓ (강제)</td><td>바뀜</td></tr>
+            <tr><td><code>this.setState({ x: v })</code> ★</td><td>바뀜</td><td>✓</td><td>바뀜</td></tr>
+        </table>
+        <figure class="diagram"><svg viewBox="0 0 360 230" role="img" aria-label="Component 와 PureComponent 의 render 기준">
+            <rect class="gray" x="110" y="8" width="140" height="30" rx="5"/><text x="180" y="28" text-anchor="middle" class="b">setState() 호출</text>
+            <path class="line" d="M150,38 L88,68"/><path class="line" d="M210,38 L272,68"/>
+            <rect class="box" x="10" y="70" width="150" height="30" rx="5"/><text x="85" y="90" text-anchor="middle" class="b">Component</text>
+            <rect class="green" x="200" y="70" width="150" height="30" rx="5"/><text x="275" y="90" text-anchor="middle" class="b">PureComponent</text>
+            <path class="line" d="M85,100 V148"/><text x="93" y="128" class="sm">비교 안 함</text>
+            <rect class="yellow" x="10" y="150" width="150" height="30" rx="5"/><text x="85" y="170" text-anchor="middle" class="sm b">항상 render()</text>
+            <path class="line" d="M275,100 V118"/>
+            <rect class="yellow" x="200" y="120" width="150" height="30" rx="5"/><text x="275" y="140" text-anchor="middle" class="sm b">이전 값 === 새 값 ?</text>
+            <path class="line" d="M250,150 L237,188"/><text x="214" y="174" class="sm">같음</text>
+            <path class="line" d="M300,150 L313,188"/><text x="314" y="174" class="sm">다름</text>
+            <rect class="gray" x="200" y="190" width="72" height="30" rx="5"/><text x="236" y="210" text-anchor="middle" class="sm">건너뜀</text>
+            <rect class="green" x="278" y="190" width="72" height="30" rx="5"/><text x="314" y="210" text-anchor="middle" class="sm">render()</text>
+        </svg><figcaption>Component 는 묻지 않고 다시 그리고, PureComponent 는 비교해 보고 바뀐 게 없으면 건너뛴다</figcaption></figure>
+        <div class="key">
+            state 는 <strong>컴포넌트 자신이 가진 값</strong>이다. 바꿀 때는 꼭 <strong><code>setState()</code></strong> 를 쓴다. 그래야 React 가 알고 다시 그린다.<br/>
+            <strong>Component</strong> 는 setState 가 오면 <strong>항상</strong> 다시 그리고, <strong>PureComponent</strong> 는 값을 <strong>비교해서 바뀌었을 때만</strong> 다시 그린다.
+        </div>
+
+        <!-- ============================================================ -->
+        <h2>1. state 사용하기 (예제 24)</h2>
+<pre><code>// src/App.jsx
+&lt;ReactState reactString={"react"} /&gt;
+
+// src/R024_ReactState.jsx
+class R024_ReactState extends Component {
+    constructor(props) {
+        super(props);
+        this.state = {
+            StateString: this.props.reactString,    // 부모가 준 props 로 초기값을 정함
+            StateNumber: 200,
+        }
+    }
+
+    render() {
+        return (
+            &lt;div style={{padding: "0px"}}&gt;
+                {this.state.StateString}{this.state.StateNumber}
+            &lt;/div&gt;
+        )
+    }
+}</code></pre>
+        <p class="result">react200</p>
+        <ul>
+            <li>props 가 <strong>상위 → 하위 컴포넌트로 데이터를 전달</strong>할 때 쓰는 것이라면, state 는 <strong>한 컴포넌트 안에서</strong> 쓰고 바꾸는 값이다</li>
+            <li>생성자에서 <code>this.state = { ... }</code> 로 초기값을 정한다. 여기서는 부모가 준 props(<code>reactString</code>)로 초기화했다</li>
+            <li>읽을 때는 <code>this.state.변수명</code></li>
+        </ul>
+        <p class="tip">
+            <span class="add">보충</span> 메모에 "state 는 컴포넌트 안에서 <strong>전역 변수</strong>처럼" 이라고 적었는데, 더 정확히는 <strong>멤버 변수</strong>다.
+            render, 버튼 함수 등 그 컴포넌트의 <strong>모든 함수에서</strong> 쓸 수 있다는 점은 전역 같지만, 컴포넌트 <strong>객체마다 따로</strong> 있다.
+            <code>&lt;ReactState /&gt;</code> 를 두 번 쓰면 state 도 두 벌 생기고 서로 영향을 주지 않는다. C++ 클래스의 멤버 변수와 같다.
+        </p>
+        <p class="tip">
+            <span class="add">보충</span> props 로 state 를 초기화하면 <strong>처음 한 번만</strong> 복사된다. 나중에 부모가 <code>reactString</code> 을 바꿔도 이 state 는 따라 바뀌지 않는다
+            (생성자는 처음에만 호출되므로). props 값을 그대로 보여 줄 거라면 state 에 복사하지 말고 <code>this.props.reactString</code> 을 바로 쓴다.
+        </p>
+
+        <!-- ============================================================ -->
+        <h2>2. setState() 함수 사용하기 (예제 25)</h2>
+<pre><code>// src/R025_SetState.jsx
+class R025_SetState extends Component {
+    constructor(props) {
+        super(props);
+        this.state = {
+            StateString: 'react',
+        }
+    }
+
+    StateChange = (flag) =&gt; {
+        if (flag === 'direct') this.state.StateString = '리액트';        // ✗ 값만 바뀜 (render 호출 안 됨)
+        if (flag === 'setstate') this.setState({StateString: '리액트'});   // ✓ 값 변경 + render 호출
+    }
+
+    render() {
+        return (
+            &lt;div style={{padding: "0px"}}&gt;
+                &lt;button onClick={(e) =&gt; this.StateChange('direct', e)}&gt;state 직접 변경&lt;/button&gt;
+                &lt;button onClick={(e) =&gt; this.StateChange('setstate', e)}&gt;setState로 state 변경&lt;/button&gt;&lt;br/&gt;
+                [state 변경하기] StateString : {this.state.StateString}
+            &lt;/div&gt;
+        )
+    }
+}</code></pre>
+        <table>
+            <tr><th>누른 버튼</th><th>this.state.StateString</th><th>화면</th></tr>
+            <tr><td>state 직접 변경</td><td>'리액트' 로 바뀜</td><td><strong>react</strong> 그대로 (render 가 안 불림)</td></tr>
+            <tr><td>setState로 state 변경</td><td>'리액트' 로 바뀜</td><td><strong>리액트</strong> 로 바뀜</td></tr>
+        </table>
+        <ul>
+            <li><code>this.state.변수명 = 값</code> 으로 직접 바꾸면 <strong>값은 바뀌지만 React 는 모른다</strong>. render() 가 불리지 않아 화면은 예전 값으로 남는다</li>
+            <li><code>setState()</code> 는 값을 바꾸고 <strong>React 에게 "바뀌었다" 고 알려서</strong> render() 를 다시 부르게 한다</li>
+            <li>버튼의 <code>onClick</code> 에는 화살표 함수를 넘겨 <code>this</code> 가 컴포넌트를 가리키게 했다 (2단락 예제 13)</li>
+            <li><code>StateChange = (flag) =&gt; { }</code> 처럼 클래스 안에서 <code>=</code> 와 화살표 함수로 만든 메서드는 <code>this</code> 가 고정되어 bind 가 필요 없다 <span class="add">보충</span></li>
+        </ul>
+        <p class="tip">
+            <span class="add">보충</span> <strong>직접 변경 버튼을 먼저 누른 뒤</strong> 아무 버튼이나 다시 그리게 되는 일이 생기면(예 : setState 버튼) 그때 화면에 '리액트' 가 나타난다.
+            값은 이미 바뀌어 있었고 <strong>그림만 안 그려졌던</strong> 것이기 때문이다. 화면과 데이터가 어긋나는 이런 상황이 버그의 원인이 된다.
+        </p>
+        <p class="tip">
+            <span class="add">보충</span> <code>setState()</code> 는 <strong>바로 반영되지 않는다</strong>. React 가 모아서 나중에 한꺼번에 처리한다(일괄 처리).
+            그래서 <code>this.setState({ n: 1 }); console.log(this.state.n);</code> 은 아직 <strong>예전 값</strong>을 찍는다.
+            바뀐 값으로 무언가를 하려면 <code>componentDidUpdate</code> 나 <code>setState(값, () =&gt; { ... })</code> 의 두 번째 인자(콜백)에서 한다.
+        </p>
+
+        <!-- ============================================================ -->
+        <h2>3. forceUpdate() 함수 사용하기 (예제 26)</h2>
+<pre><code>// src/R026_ForceUpdate.jsx
+StateChange = () =&gt; {
+    this.state.StateString = '리액트';    // 직접 변경 : 여기까지는 화면 그대로
+    this.forceUpdate();                    // render() 강제 호출 → 화면 갱신
+}
+
+render() {
+    return (
+        &lt;div style={{padding: "0px"}}&gt;
+            &lt;button onClick={(e) =&gt; this.StateChange('direct', e)}&gt;state 직접 변경 + forceUpdate&lt;/button&gt;&lt;br/&gt;
+            [state 변경 후 강제 화면 업데이트] StateString : {this.state.StateString}
+        &lt;/div&gt;
+    )
+}</code></pre>
+        <ul>
+            <li>직접 바꾼 state 는 render() 가 안 불려 화면에 안 보인다 → <code>forceUpdate()</code> 로 render() 를 <strong>강제로</strong> 불러 화면을 새로 그린다</li>
+            <li>결과는 setState 와 같아 보이지만, <strong>실무에서는 거의 쓰지 않는다</strong> <span class="add">보충</span></li>
+        </ul>
+        <table>
+            <tr><th>forceUpdate 를 피하는 이유 <span class="add">보충</span></th><th>설명</th></tr>
+            <tr><td><code>shouldComponentUpdate</code> 를 건너뜀</td><td>1단락의 "다시 그릴지 묻는 단계" 를 무시하고 무조건 그린다</td></tr>
+            <tr><td>바뀐 것을 React 가 모름</td><td>React 는 state 를 비교해 필요한 부분만 고치는데, 직접 바꾸면 이전 값이 남아 있지 않아 비교가 깨진다</td></tr>
+            <tr><td>대안</td><td>state 는 항상 <code>setState()</code> 로 바꾼다</td></tr>
+        </table>
+
+        <!-- ============================================================ -->
+        <h2>4. Component 와 PureComponent (예제 27, 28)</h2>
+        <p>클래스형 컴포넌트를 만들 때 상속받는 부모는 두 가지다. 둘 다 props, state 가 바뀌면 render() 를 부르는데, <strong>"바뀌었다" 고 보는 기준</strong>이 다르다.</p>
+<pre><code>// src/R027_ReactComponent.jsx  (R028 은 Component → PureComponent 만 다르다)
+import React, { Component } from 'react';
+
+class R027_ReactComponent extends Component {         // R028 : extends PureComponent
+    constructor(props) {
+        super(props);
+        this.state = {
+            StateString: 'react',
+            StateArrayObj: ['react', { react: '200' }],
+        }
+    }
+
+    buttonClick = (type) =&gt; {
+        if (type === 'String') {
+            this.setState({ StateString: 'react' });                          // 같은 문자열
+        } else {
+            this.setState({ StateArrayObj: ['react', { react: '200' }] });    // 내용은 같지만 새로 만든 배열
+        }
+    }
+
+    render() {
+        console.log('[Component] render() 실행');
+        return (
+            &lt;div style={{padding: "0px"}}&gt;
+                [Component]{' '}
+                &lt;button onClick={() =&gt; this.buttonClick('String')}&gt;문자열 변경&lt;/button&gt;
+                &lt;button onClick={() =&gt; this.buttonClick('ArrayObject')}&gt;객체 배열 변경&lt;/button&gt;
+            &lt;/div&gt;
+        )
+    }
+}</code></pre>
+        <table>
+            <tr><th>누른 버튼 (F12 Console)</th><th>Component</th><th>PureComponent</th></tr>
+            <tr><td>문자열 변경 (<code>'react'</code> → <code>'react'</code>)</td><td>render() 실행</td><td><strong>로그 없음</strong> (같다고 판단)</td></tr>
+            <tr><td>객체 배열 변경 (내용이 같은 <strong>새</strong> 배열)</td><td>render() 실행</td><td>render() 실행 (다르다고 판단)</td></tr>
+        </table>
+
+        <h3>쉽게 말하면</h3>
+        <table>
+            <tr><th></th><th>Component</th><th>PureComponent</th></tr>
+            <tr><td>비유</td><td>"바꿨어" 소리만 들으면 <strong>무조건 다시 그리는</strong> 화가</td><td>"바꿨어" 하면 <strong>전과 비교해 보고</strong> 똑같으면 붓을 안 드는 화가</td></tr>
+            <tr><td>setState 에 같은 값</td><td>다시 그림</td><td>건너뜀</td></tr>
+            <tr><td>속 사정</td><td><code>shouldComponentUpdate</code> 가 항상 <code>true</code></td><td><code>shouldComponentUpdate</code> 가 props · state 를 <strong>얕은 비교</strong>해서 결정</td></tr>
+        </table>
+        <p>
+            1단락 예제 8에서 <code>shouldComponentUpdate</code> 를 직접 만들어 <code>true/false</code> 를 돌려줬다.
+            <strong>PureComponent 는 그 함수를 "이전 값과 같은지 비교" 하는 내용으로 미리 채워 둔 Component</strong> 다.
+        </p>
+
+        <h3>얕은 비교(shallow compare)란 : C 로 보면 <span class="add">보충</span></h3>
+        <p>PureComponent 는 state 의 각 값을 <code>===</code> 로 비교한다. JavaScript 의 <code>===</code> 는 자료형에 따라 비교하는 것이 다르다.</p>
+        <table>
+            <tr><th>값의 종류</th><th><code>===</code> 가 비교하는 것</th><th>C 로 치면</th></tr>
+            <tr><td>문자열, 숫자, 불린</td><td><strong>값</strong> 자체</td><td><code>a == b</code> (int 비교)</td></tr>
+            <tr><td>배열, 객체</td><td><strong>주소(참조)</strong></td><td><code>p1 == p2</code> (포인터 비교, <code>memcmp</code> 가 아님)</td></tr>
+        </table>
+<pre><code>'react' === 'react'                          // true  : 값이 같음
+['react'] === ['react']                      // false : 내용은 같아도 각각 새로 만든 배열 (주소가 다름)
+
+const a = ['react'];
+const b = a;
+b === a                                      // true  : 같은 배열을 가리킴</code></pre>
+        <ul>
+            <li>그래서 예제 28 에서 <strong>내용이 똑같은 배열을 새로 만들어</strong> setState 하면, 주소가 달라 "바뀌었다" 고 보고 다시 그린다</li>
+            <li>"얕은" 이라는 말은 배열 · 객체의 <strong>안쪽까지 들어가 비교하지 않고</strong> 주소만 본다는 뜻이다</li>
+        </ul>
+
+        <h3>헷갈리기 쉬운 점 : 누가 어떤 비교를 하나</h3>
+        <div class="key">
+            ✗ "Component 는 얕은 비교, PureComponent 는 깊은 비교" 가 <strong>아니다</strong>.<br/>
+            ✓ <strong>Component 는 비교를 아예 안 하고</strong>, <strong>PureComponent 가 얕은 비교</strong>를 한다. 깊은 비교는 React 가 기본으로 <strong>하지 않는다</strong>.
+        </div>
+        <table>
+            <tr><th></th><th>비교 방식</th><th>setState 가 오면</th></tr>
+            <tr><td><strong>Component</strong></td><td><strong>비교 안 함</strong></td><td>무조건 다시 그림</td></tr>
+            <tr><td><strong>PureComponent</strong></td><td><strong>얕은 비교</strong> (맨 바깥 한 겹만 <code>===</code>)</td><td>같으면 건너뜀</td></tr>
+            <tr><td>(깊은 비교)</td><td>안쪽까지 따라 들어가 값 비교</td><td>React 기본 기능에는 <strong>없음</strong></td></tr>
+        </table>
+        <p>PureComponent 는 state(와 props)의 <strong>각 항목</strong>을 이전 값과 <code>===</code> 로 한 번씩 비교한다.</p>
+<pre><code>// 이전 state                          새 state
+{ StateString: 'react' }    vs    { StateString: 'react' }
+//   'react' === 'react' → true  (문자열은 값 비교)  → 같음 → 건너뜀
+
+{ StateArrayObj: arr1 }     vs    { StateArrayObj: arr2 }    // 새로 만든 배열
+//   arr1 === arr2       → false (배열은 주소 비교)  → 다름 → render</code></pre>
+        <p>C 로 옮기면 차이가 분명하다.</p>
+<pre><code>struct State { const char *str; int *arr; };
+
+/* 얕은 비교 (PureComponent) : 멤버마다 == 한 번. 포인터 멤버는 주소만 본다 */
+int shallow_equal(struct State *a, struct State *b) {
+    return same_string(a-&gt;str, b-&gt;str)      /* 문자열은 JS 에서 값 비교 */
+        &amp;&amp; a-&gt;arr == b-&gt;arr;                  /* 배열은 포인터(주소) 비교 */
+}
+
+/* 깊은 비교 (React 는 안 함) : 포인터를 따라 들어가 내용까지 비교 */
+int deep_equal(struct State *a, struct State *b, size_t n) {
+    return same_string(a-&gt;str, b-&gt;str)
+        &amp;&amp; memcmp(a-&gt;arr, b-&gt;arr, n * sizeof(int)) == 0;
+}</code></pre>
+        <table>
+            <tr><th>예제 28 버튼</th><th>PureComponent 판단</th><th>이유</th></tr>
+            <tr><td>문자열 변경</td><td>같음 → 건너뜀</td><td>문자열은 <code>===</code> 가 <strong>값</strong>을 비교</td></tr>
+            <tr><td>객체 배열 변경</td><td>다름 → render</td><td>내용은 같지만 <strong>새 배열이라 주소가 다름</strong></td></tr>
+        </table>
+        <ul>
+            <li>만약 PureComponent 가 깊은 비교를 했다면 "객체 배열 변경" 도 내용이 같으니 건너뛰었을 것이다. 그런데 다시 그렸다 → <strong>주소만 본다(얕은 비교)</strong> 는 증거</li>
+            <li>React 가 깊은 비교를 안 하는 이유는 <strong>비용</strong> 때문이다. 큰 배열 · 객체를 매번 끝까지 비교하면, 비교가 다시 그리는 것보다 더 느릴 수 있다</li>
+            <li>대신 React 는 "state 를 바꿀 때는 <strong>새 배열 · 새 객체를 만들어라</strong>. 그러면 <strong>주소만 보고도</strong> 바뀐 걸 알 수 있다" 는 규칙을 쓴다 (아래 ⚠)</li>
+        </ul>
+        <div class="key">
+            ⚠ PureComponent 에서 흔한 버그 <span class="add">보충</span> : 배열을 <strong>직접 고치고</strong>(<code>push</code>) 같은 배열을 setState 하면, 주소가 같아서 <strong>다시 그리지 않는다</strong>.
+<pre><code>this.state.list.push('new');
+this.setState({ list: this.state.list });          // ✗ 같은 주소 → PureComponent 는 건너뜀 (화면 안 바뀜)
+
+this.setState({ list: [...this.state.list, 'new'] });   // ✓ 전개 연산자로 새 배열 → 주소가 달라짐</code></pre>
+            그래서 React 에서는 state 의 배열 · 객체를 <strong>고치지 말고 새로 만들어서</strong> 넣는 것이 규칙이다 (2단락 예제 11 의 전개 연산자).
+        </div>
+        <table>
+            <tr><th>언제 무엇을 <span class="add">보충</span></th><th></th></tr>
+            <tr><td>Component</td><td>기본. 비교 비용이 없고 동작이 단순하다</td></tr>
+            <tr><td>PureComponent</td><td>같은 값으로 자주 다시 그려져서 <strong>느려질 때</strong> 쓰는 최적화. 비교에도 비용이 들고 위의 버그 위험이 있어 무조건 좋은 건 아니다</td></tr>
+            <tr><td>함수형 컴포넌트</td><td>PureComponent 와 같은 역할을 <code>React.memo()</code> 가 한다 (나중에 배움)</td></tr>
+        </table>
+        <p class="tip">
+            <span class="add">보충</span> 개발 모드에서는 <strong>StrictMode</strong> 때문에 render() 가 두 번씩 불려 로그가 두 줄 찍힐 수 있다 (1단락 4-7). React 19 에서는 두 번째 로그가 흐리게 표시된다.
+            로그가 "있는지 없는지" 로 비교하면 된다.
+        </p>
+
+        <!-- ============================================================ -->
+        <h2>복습 퀴즈 (눌러서 답 확인)</h2>
+        <details>
+            <summary>1. props 와 state 의 차이는?</summary>
+            <p>props 는 부모가 주는 값(자식은 읽기만), state 는 컴포넌트 자신이 가진 값(setState 로 바꿈).</p>
+        </details>
+        <details>
+            <summary>2. state 가 "전역 변수" 가 아니라 "멤버 변수" 에 가까운 이유는?</summary>
+            <p>컴포넌트 객체마다 따로 생기기 때문. 같은 컴포넌트를 두 번 쓰면 state 도 두 벌이고 서로 영향이 없다.</p>
+        </details>
+        <details>
+            <summary>3. props 로 state 를 초기화하면 생기는 주의점은?</summary>
+            <p>생성자에서 처음 한 번만 복사된다. 나중에 부모가 props 를 바꿔도 state 는 따라 바뀌지 않는다.</p>
+        </details>
+        <details>
+            <summary>4. this.state.x = v 로 바꾸면 화면이 안 바뀌는 이유는?</summary>
+            <p>값은 바뀌지만 React 가 모르기 때문에 render() 를 다시 부르지 않는다.</p>
+        </details>
+        <details>
+            <summary>5. setState 바로 다음 줄에서 this.state 를 찍으면?</summary>
+            <p>예전 값이 찍힐 수 있다. setState 는 모아서 나중에 처리되기 때문. 바뀐 값은 setState 의 두 번째 인자(콜백)나 componentDidUpdate 에서 쓴다.</p>
+        </details>
+        <details>
+            <summary>6. forceUpdate() 를 실무에서 피하는 이유는?</summary>
+            <p>shouldComponentUpdate 를 건너뛰고, state 를 직접 바꾸는 습관과 함께 쓰여 React 의 비교를 깨뜨린다. state 는 setState 로 바꾼다.</p>
+        </details>
+        <details>
+            <summary>7. Component 와 PureComponent 의 차이를 한 줄로?</summary>
+            <p>Component 는 setState 가 오면 항상 다시 그리고, PureComponent 는 이전 값과 얕은 비교해서 같으면 건너뛴다.</p>
+        </details>
+        <details>
+            <summary>8. PureComponent 에서 'react' → 'react' 와 ['react'] → ['react'] (새 배열) 의 결과는?</summary>
+            <p>문자열은 값 비교라 같음 → 건너뜀. 새 배열은 주소 비교라 다름 → render.</p>
+        </details>
+        <details>
+            <summary>9. PureComponent 에서 배열에 push 한 뒤 같은 배열로 setState 하면?</summary>
+            <p>주소가 같아서 바뀌지 않았다고 보고 다시 그리지 않는다. [...arr, 새값] 처럼 새 배열을 만들어 넣어야 한다.</p>
+        </details>
+        <details>
+            <summary>10. PureComponent 와 shouldComponentUpdate 의 관계는?</summary>
+            <p>PureComponent 는 shouldComponentUpdate 를 "props·state 얕은 비교" 로 미리 구현해 둔 Component 다.</p>
+        </details>
+        <details>
+            <summary>11. "Component 는 얕은 비교, PureComponent 는 깊은 비교" 가 맞나?</summary>
+            <p>아니다. Component 는 비교를 안 하고(항상 render), PureComponent 가 얕은 비교(주소 비교)를 한다. 깊은 비교는 React 가 기본으로 하지 않는다. 증거 : 내용이 같은 새 배열로 setState 하면 PureComponent 도 다시 그린다.</p>
+        </details>
+        <details>
+            <summary>12. React 가 깊은 비교를 하지 않는 이유와 대신 쓰는 규칙은?</summary>
+            <p>큰 데이터를 매번 끝까지 비교하는 비용이 크기 때문. 대신 state 를 바꿀 때 새 배열·새 객체를 만들어 넣으면 주소 비교만으로 변경을 알 수 있다.</p>
+        </details>
+
+        <h2>다음에 배울 것</h2>
+        <ul>
+            <li>함수형 컴포넌트와 <code>useState</code> (state 의 요즘 방식)</li>
+            <li>함수 props 로 자식이 부모의 state 바꾸기</li>
+            <li>이벤트 처리 더 알아보기</li>
+        </ul>
+
+        <p><a href="./react_study.html">React 스터디 목록</a> | <a href="./react_study_03.html">← 3단락</a></p>
+    </body>
+</html>
