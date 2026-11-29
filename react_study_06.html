@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<!-- React 스터디 6단락 : reactstrap 으로 UI 만들기 (예제 34~40). 교재 "초보자를 위한 리액트 200제" 를 Vite + React 19 로 실습 -->
+<html lang="ko">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>React 6단락 - reactstrap</title>
+        <link href="./css/react_study.css" rel="stylesheet">
+        <script src="./js/mobile_table.js" defer></script>
+        <script src="./js/mobile_code.js" defer></script>
+        <link href="./css/theme.css" rel="stylesheet">
+        <script src="./js/theme.js"></script>
+    </head>
+    <body>
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs></svg>
+        <p><a href="./index.html">← 대문으로</a> | <a href="./react_study.html">React 스터디 목록</a> | <a href="./react_study_05.html">← 5단락</a></p>
+        <h1>React 스터디 6단락 : reactstrap 으로 UI 만들기</h1>
+        <p>
+            교재 : <strong>초보자를 위한 리액트 200제</strong> 예제 34~40 (실습은 <strong>Vite + React 19</strong>).<br/>
+            실습 코드 : <a href="https://github.com/tiranoinpop/react_study">github.com/tiranoinpop/react_study</a><br/>
+            <span class="add">보충</span> 표시는 공부 노트에 없던 내용을 보강한 부분이다.
+        </p>
+
+        <!-- ============================================================ -->
+        <h2>★ 핵심 : reactstrap 은 Bootstrap 을 React 컴포넌트로 감싼 것</h2>
+        <table>
+            <tr><th>이름</th><th>정체</th><th>하는 일</th></tr>
+            <tr><td><strong>Bootstrap</strong></td><td>CSS 라이브러리 (<code>bootstrap.css</code>)</td><td><code>btn</code>, <code>alert</code>, <code>card</code> 같은 <strong>클래스 이름에 미리 모양을 정해 둠</strong></td></tr>
+            <tr><td><strong>reactstrap</strong></td><td>React 컴포넌트 모음</td><td><code>&lt;Button color="primary"&gt;</code> 처럼 쓰면 <strong>알맞은 Bootstrap 클래스를 붙인 HTML</strong> 을 만들어 줌</td></tr>
+        </table>
+        <figure class="diagram"><svg viewBox="0 0 360 200" role="img" aria-label="reactstrap 과 Bootstrap 의 관계">
+            <rect class="box" x="20" y="8" width="320" height="34" rx="6"/>
+            <text x="180" y="30" text-anchor="middle" class="sm b">&lt;Button color="primary"&gt;저장&lt;/Button&gt;</text>
+            <path class="line" d="M180,42 V72"/><text x="190" y="62" class="sm">reactstrap 이 HTML 로 바꿈</text>
+            <rect class="green" x="20" y="74" width="320" height="34" rx="6"/>
+            <text x="180" y="96" text-anchor="middle" class="sm b">&lt;button class="btn btn-primary"&gt;저장&lt;/button&gt;</text>
+            <path class="line" d="M180,108 V138"/><text x="190" y="128" class="sm">bootstrap.css 가 모양을 입힘</text>
+            <rect x="130" y="142" width="100" height="34" rx="6" style="fill:#0d6efd;stroke:#0d6efd"/>
+            <text x="180" y="164" text-anchor="middle" class="w b">저장</text>
+            <text x="180" y="194" text-anchor="middle" class="sm">파란 버튼</text>
+        </svg><figcaption>그래서 reactstrap 은 bootstrap.css 를 import 해야 제대로 보인다</figcaption></figure>
+        <div class="key">
+            이번 단락은 새 React 문법보다 <strong>"이미 만들어진 컴포넌트를 가져다 쓰는 법"</strong> 이 핵심이다.<br/>
+            사용법은 모두 같다 : <strong>① import 로 컴포넌트를 가져오고 → ② 태그로 쓰고 → ③ props(<code>color</code>, <code>size</code>, <code>outline</code> …) 로 모양을 고른다.</strong>
+        </div>
+        <p class="tip">
+            👉 C 로 치면 직접 화면을 그리는 대신 GTK, Qt 같은 <strong>UI 위젯 라이브러리</strong>의 버튼 · 대화상자를 가져다 쓰는 것과 같다.
+            함수(컴포넌트)와 인자(props)만 알면 되고, 안에서 어떻게 그리는지는 몰라도 된다.
+        </p>
+
+        <!-- ============================================================ -->
+        <h2>0. 설치와 준비</h2>
+<pre><code>npm install reactstrap bootstrap        # 둘 다 설치 (설치 후 개발 서버 재시작)</code></pre>
+<pre><code>// src/App.jsx 맨 위 (한 번만)
+import 'bootstrap/dist/css/bootstrap.css'
+
+// 각 예제 파일 : 쓸 컴포넌트를 { } 안에 나열
+import { Alert, UncontrolledAlert } from 'reactstrap';</code></pre>
+        <ul>
+            <li><code>bootstrap/dist/css/bootstrap.css</code> 는 Bootstrap 의 <strong>CSS 파일</strong>이다. <code>from</code> 없이 import 하면 파일을 그냥 페이지에 적용한다</li>
+            <li><code>{ Alert, ... }</code> 는 reactstrap 의 <strong>named export</strong> 를 이름 그대로 가져오는 것이다 (3단락 export 설명 참고)</li>
+        </ul>
+        <p class="tip">
+            <span class="add">보충</span> CSS 는 import 한 파일에만 적용되는 게 아니라 <strong>페이지 전체</strong>에 적용된다 (1단락).
+            그래서 bootstrap.css 를 넣으면 <strong>앞의 예제들(글꼴, 제목 크기, 여백)도 모양이 바뀐다</strong>.
+            또 실습 프로젝트의 <code>App.css</code> 에 있는 <code>div { background-color: ... }</code> 같은 규칙이 Card 안의 div 에도 적용되어 색이 섞여 보인다. 이런 <strong>전역 CSS 충돌</strong>이 UI 라이브러리를 쓸 때 흔한 문제다.
+        </p>
+
+        <!-- ============================================================ -->
+        <h2>1. Alert : 알림 상자 (예제 34)</h2>
+<pre><code>import { Alert, UncontrolledAlert } from 'reactstrap';
+
+&lt;Alert color="light"&gt;기본 Alert (color="light")&lt;/Alert&gt;
+&lt;Alert color="primary"&gt;primary : 일반 안내&lt;/Alert&gt;
+&lt;Alert color="danger"&gt;danger : 오류, 위험&lt;/Alert&gt;
+&lt;UncontrolledAlert color="warning"&gt;
+    UncontrolledAlert : 오른쪽 X 로 닫을 수 있다
+&lt;/UncontrolledAlert&gt;</code></pre>
+        <ul>
+            <li><code>Alert</code> : 색이 있는 알림 상자. 안의 내용은 <strong><code>props.children</code></strong> 으로 전달된다 (3단락 예제 23)</li>
+            <li><code>UncontrolledAlert</code> : 오른쪽에 <strong>X 닫기 버튼</strong>이 붙고, 누르면 사라진다</li>
+            <li>메모의 <code>uncontrolledAlert</code> 는 <strong><code>UncontrolledAlert</code></strong> (대문자 U) 다. JSX 에서 <strong>소문자로 시작하면 HTML 태그</strong>로 취급되어 컴포넌트로 동작하지 않는다 <span class="add">보충</span></li>
+        </ul>
+        <h3>Controlled / Uncontrolled <span class="add">보충</span></h3>
+        <table>
+            <tr><th></th><th>열림/닫힘 상태를 누가 관리</th><th>예</th></tr>
+            <tr><td><strong>Uncontrolled</strong></td><td>컴포넌트가 <strong>스스로</strong> (내부 state)</td><td><code>&lt;UncontrolledAlert&gt;</code> : 그냥 쓰면 X 로 닫힘</td></tr>
+            <tr><td><strong>Controlled</strong></td><td><strong>내가</strong> state 로 관리해서 props 로 넘김</td><td><code>&lt;Alert isOpen={this.state.open} toggle={this.close}&gt;</code></td></tr>
+        </table>
+        <p>예제 37 의 Dropdown 이 Controlled 방식이다. 편하게 쓰려면 Uncontrolled, 열림 상태를 다른 곳에서 알아야 하면 Controlled 를 쓴다.</p>
+
+        <!-- ============================================================ -->
+        <h2>2. Badge : 숫자 · 짧은 문자열 표시 (예제 35)</h2>
+<pre><code>import { Badge, Button } from 'reactstrap';
+
+&lt;Button color="light" outline&gt;
+    알림 &lt;Badge color="dark"&gt;4&lt;/Badge&gt;
+&lt;/Button&gt;
+&lt;Badge color="danger" pill&gt;pill : 둥근 모양&lt;/Badge&gt;
+&lt;Badge color="success"&gt;NEW&lt;/Badge&gt;</code></pre>
+        <ul>
+            <li>Badge 는 <strong>부모 요소에 덧붙여</strong> 개수, 상태 같은 짧은 정보를 보여 준다 (알림 개수, NEW 표시)</li>
+            <li><code>pill</code> 은 값 없이 이름만 쓴 불린 props 다 → <code>pill={true}</code> 와 같다 (3단락 예제 19)</li>
+        </ul>
+
+        <!-- ============================================================ -->
+        <h2>3. Breadcrumb : 위치 경로 (예제 36)</h2>
+<pre><code>import { Breadcrumb, BreadcrumbItem } from 'reactstrap';
+
+&lt;Breadcrumb&gt;
+    &lt;BreadcrumbItem&gt;&lt;a href="#"&gt;Home&lt;/a&gt;&lt;/BreadcrumbItem&gt;
+    &lt;BreadcrumbItem&gt;&lt;a href="#"&gt;Library&lt;/a&gt;&lt;/BreadcrumbItem&gt;
+    &lt;BreadcrumbItem active&gt;Data&lt;/BreadcrumbItem&gt;
+&lt;/Breadcrumb&gt;</code></pre>
+        <p class="result">Home / Library / Data</p>
+        <ul>
+            <li>현재 페이지가 사이트의 <strong>어디쯤인지</strong> 경로로 보여 주는 내비게이션. 보통 페이지 상단에 둔다</li>
+            <li>앞쪽 항목은 링크라서 누르면 그 위치로 이동하고, <code>active</code> 를 붙인 마지막 항목이 <strong>현재 위치</strong>다 (링크 없음)</li>
+            <li>이름은 헨젤과 그레텔이 길에 떨어뜨린 <strong>빵부스러기(breadcrumb)</strong> 에서 왔다 <span class="add">보충</span></li>
+            <li>메모의 <code>Beadcrumbs</code> 는 <code>Breadcrumb</code> 오타</li>
+        </ul>
+
+        <!-- ============================================================ -->
+        <h2>4. ButtonDropdown : 펼치는 메뉴 (예제 37)</h2>
+<pre><code>import { ButtonDropdown, DropdownToggle, DropdownMenu, DropdownItem } from 'reactstrap';
+
+class R037_ReactstrapButtonDropdown extends Component {
+    constructor(props) {
+        super(props);
+        this.state = {
+            dropdownOpen: false,
+        }
+    }
+
+    toggle = () =&gt; {
+        this.setState({ dropdownOpen: !this.state.dropdownOpen });   // 열려 있으면 닫고, 닫혀 있으면 연다
+    }
+
+    render() {
+        return (
+            &lt;ButtonDropdown isOpen={this.state.dropdownOpen} toggle={this.toggle}&gt;
+                &lt;DropdownToggle caret&gt;버튼 Dropdown&lt;/DropdownToggle&gt;
+                &lt;DropdownMenu&gt;
+                    &lt;DropdownItem header&gt;헤더&lt;/DropdownItem&gt;
+                    &lt;DropdownItem disabled&gt;비활성화 버튼&lt;/DropdownItem&gt;
+                    &lt;DropdownItem&gt;버튼 1&lt;/DropdownItem&gt;
+                    &lt;DropdownItem divider /&gt;
+                    &lt;DropdownItem&gt;버튼 2&lt;/DropdownItem&gt;
+                &lt;/DropdownMenu&gt;
+            &lt;/ButtonDropdown&gt;
+        )
+    }
+}</code></pre>
+        <ul>
+            <li>대표 버튼(<code>DropdownToggle</code>)을 누르면 하위 메뉴(<code>DropdownMenu</code>)가 열린다. <code>caret</code> 은 버튼 옆의 ▾ 표시</li>
+            <li>★ 열림 여부를 <strong>내 state</strong>(<code>dropdownOpen</code>)로 관리하고 <code>isOpen</code> 으로 넘긴다 (Controlled)</li>
+            <li><code>toggle={this.toggle}</code> : 버튼을 누르거나 바깥을 클릭하면 reactstrap 이 <strong>내가 넘긴 함수를 호출</strong>한다 → 함수 props (3단락 예제 18)</li>
+            <li><code>header</code> 는 제목, <code>disabled</code> 는 비활성, <code>divider</code> 는 구분선</li>
+        </ul>
+        <p class="tip">
+            <span class="add">보충</span> 지금까지 배운 것이 모두 모여 있다 : <strong>state</strong>(4단락) + <strong>setState</strong> + <strong>화살표 함수 메서드</strong>(this 고정) + <strong>함수 props</strong>.
+            이전 state 로 다음 state 를 정할 때는 <code>this.setState(prev =&gt; ({ dropdownOpen: !prev.dropdownOpen }))</code> 처럼 <strong>함수형 setState</strong> 를 쓰는 것이 더 안전하다
+            (setState 는 모아서 처리되므로 <code>this.state</code> 가 아직 예전 값일 수 있음).
+            함수형 컴포넌트라면 <code>const [open, setOpen] = useState(false)</code> 와 <code>setOpen(prev =&gt; !prev)</code> 다.
+        </p>
+
+        <!-- ============================================================ -->
+        <h2>5. ButtonGroup : 버튼 묶기 (예제 38)</h2>
+<pre><code>import { Button, ButtonGroup } from 'reactstrap';
+
+&lt;ButtonGroup&gt;
+    &lt;Button color="secondary"&gt;왼쪽&lt;/Button&gt;
+    &lt;Button color="secondary"&gt;가운데&lt;/Button&gt;
+    &lt;Button color="secondary"&gt;오른쪽&lt;/Button&gt;
+&lt;/ButtonGroup&gt;</code></pre>
+        <ul>
+            <li>비슷한 형태와 기능의 버튼들을 <code>&lt;ButtonGroup&gt;</code> 으로 감싸면 <strong>한 덩어리로 붙어서</strong> 보인다 (가운데 버튼은 모서리가 각지게)</li>
+            <li>정렬 방식 선택, 페이지 이동(이전/다음)처럼 <strong>관련된 선택지</strong>를 나란히 둘 때 쓴다</li>
+        </ul>
+
+        <!-- ============================================================ -->
+        <h2>6. Button : 용도별 버튼 스타일 (예제 39)</h2>
+<pre><code>import { Button } from 'reactstrap';
+
+&lt;Button color="primary"&gt;primary&lt;/Button&gt;
+&lt;Button color="danger"&gt;danger&lt;/Button&gt;
+&lt;Button color="primary" outline&gt;outline&lt;/Button&gt;
+&lt;Button color="primary" size="lg"&gt;size="lg"&lt;/Button&gt;
+&lt;Button color="primary" disabled&gt;disabled&lt;/Button&gt;</code></pre>
+        <p><code>color</code> 에 <strong>약속된 문자열</strong>을 넣으면 용도에 맞는 색이 된다. Alert, Badge 의 <code>color</code> 도 같은 이름을 쓴다.</p>
+        <table>
+            <tr><th>color</th><th>색</th><th>용도</th></tr>
+            <tr><td><code>primary</code></td><td>파랑</td><td>주요 동작 (저장, 확인)</td></tr>
+            <tr><td><code>secondary</code></td><td>회색</td><td>보조 동작 (취소)</td></tr>
+            <tr><td><code>success</code></td><td>초록</td><td>성공, 완료</td></tr>
+            <tr><td><code>info</code></td><td>하늘</td><td>안내</td></tr>
+            <tr><td><code>warning</code></td><td>노랑</td><td>주의</td></tr>
+            <tr><td><code>danger</code></td><td>빨강</td><td>삭제, 위험</td></tr>
+            <tr><td><code>light</code> / <code>dark</code></td><td>밝은 / 어두운</td><td>배경에 맞춰</td></tr>
+            <tr><td><code>link</code></td><td>링크 모양</td><td>버튼이지만 글자처럼</td></tr>
+        </table>
+        <table>
+            <tr><th>다른 props</th><th>뜻</th></tr>
+            <tr><td><code>outline</code></td><td>테두리만 있는 버튼</td></tr>
+            <tr><td><code>size="lg"</code> / <code>size="sm"</code></td><td>크게 / 작게</td></tr>
+            <tr><td><code>disabled</code></td><td>누를 수 없게 (흐리게)</td></tr>
+        </table>
+        <p class="tip">
+            <span class="add">보충</span> 예제의 <code>{' '}</code> 는 버튼 사이의 <strong>띄어쓰기 한 칸</strong>이다. JSX 는 줄바꿈과 들여쓰기 공백을 없애 버려서, 태그 사이에 공백이 필요하면 이렇게 직접 넣는다.
+            메모의 <code>Bottons</code> 는 <code>Buttons</code> 오타.
+        </p>
+
+        <!-- ============================================================ -->
+        <h2>7. Card : 콘텐츠 묶음 (예제 40)</h2>
+<pre><code>import { Card, CardImg, CardText, CardBody, CardTitle, CardSubtitle, Button } from 'reactstrap';
+import reactLogo from './assets/react.svg';
+
+const cards = [
+    { id: 1, title: 'Card 1', subtitle: '부제목 1', text: '카드 단위로 콘텐츠를 묶는다.' },
+    { id: 2, title: 'Card 2', subtitle: '부제목 2', text: 'map() 으로 반복 출력한다.' },
+    { id: 3, title: 'Card 3', subtitle: '부제목 3', text: '정형화된 목록이 만들어진다.' },
+];
+
+render() {
+    return (
+        &lt;div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}&gt;
+            {cards.map((card) =&gt; (
+                &lt;Card key={card.id} style={{ width: '14rem' }}&gt;
+                    &lt;CardImg top src={reactLogo} alt="React 로고" /&gt;
+                    &lt;CardBody&gt;
+                        &lt;CardTitle tag="h5"&gt;{card.title}&lt;/CardTitle&gt;
+                        &lt;CardSubtitle tag="h6" className="mb-2 text-muted"&gt;{card.subtitle}&lt;/CardSubtitle&gt;
+                        &lt;CardText&gt;{card.text}&lt;/CardText&gt;
+                        &lt;Button color="primary"&gt;자세히&lt;/Button&gt;
+                    &lt;/CardBody&gt;
+                &lt;/Card&gt;
+            ))}
+        &lt;/div&gt;
+    )
+}</code></pre>
+        <table>
+            <tr><th>부품</th><th>역할</th></tr>
+            <tr><td><code>Card</code></td><td>테두리 있는 바깥 상자</td></tr>
+            <tr><td><code>CardImg</code></td><td>이미지 (<code>top</code> : 위쪽에 꽉 차게)</td></tr>
+            <tr><td><code>CardBody</code></td><td>안쪽 여백을 주는 본문 영역</td></tr>
+            <tr><td><code>CardTitle</code> / <code>CardSubtitle</code> / <code>CardText</code></td><td>제목 / 부제목 / 내용 (<code>tag</code> 로 실제 HTML 태그 지정)</td></tr>
+        </table>
+        <ul>
+            <li>이미지, 제목, 부제목, 내용, 버튼을 <strong>한 세트</strong>로 묶는다. 카드 단위로 반복 출력하면 <strong>정형화된 콘텐츠 목록</strong>이 된다</li>
+            <li>실습에서는 <strong>데이터 배열 + map()</strong>(5단락 예제 33)으로 카드 3장을 만들었다. <code>key</code> 에는 데이터의 <code>id</code> 를 썼다 <span class="add">보충</span></li>
+            <li>이미지는 <code>import reactLogo from './assets/react.svg'</code> 처럼 <strong>import 해서</strong> 쓰면 Vite 가 경로를 알아서 처리한다 <span class="add">보충</span></li>
+            <li>메모의 <code>CarImg</code> 는 <code>CardImg</code> 오타</li>
+        </ul>
+        <p class="tip">
+            👉 이 공부방 대문의 카드 목록도 같은 원리다. 대문은 <code>.card</code> CSS 를 직접 만들었고, reactstrap 은 그 CSS(Bootstrap) 와 HTML 구조를 컴포넌트로 미리 만들어 둔 것이다.
+        </p>
+
+        <!-- ============================================================ -->
+        <h2>복습 퀴즈 (눌러서 답 확인)</h2>
+        <details>
+            <summary>1. Bootstrap 과 reactstrap 의 관계는?</summary>
+            <p>Bootstrap 은 클래스 이름에 모양을 정해 둔 CSS, reactstrap 은 그 클래스를 붙인 HTML 을 만들어 주는 React 컴포넌트 모음. 그래서 bootstrap.css 를 import 해야 한다.</p>
+        </details>
+        <details>
+            <summary>2. import 'bootstrap/dist/css/bootstrap.css' 를 하면 어디에 적용되나?</summary>
+            <p>페이지 전체. 앞 예제들의 모양도 바뀌고, 기존 App.css 규칙과 섞여 충돌할 수 있다.</p>
+        </details>
+        <details>
+            <summary>3. &lt;uncontrolledAlert&gt; 로 쓰면 왜 안 되나?</summary>
+            <p>JSX 에서 소문자로 시작하는 태그는 HTML 태그로 취급된다. 컴포넌트는 대문자로 시작해야 한다 (UncontrolledAlert).</p>
+        </details>
+        <details>
+            <summary>4. UncontrolledAlert 와 Alert isOpen={...} 의 차이는?</summary>
+            <p>Uncontrolled 는 열림/닫힘을 컴포넌트가 스스로 관리하고, Controlled 는 내가 state 로 관리해서 props 로 넘긴다.</p>
+        </details>
+        <details>
+            <summary>5. ButtonDropdown 에서 isOpen 과 toggle 은 각각 무엇을 넘기나?</summary>
+            <p>isOpen 은 열림 여부(state 값), toggle 은 열고 닫을 때 reactstrap 이 호출할 함수(함수 props).</p>
+        </details>
+        <details>
+            <summary>6. Button 의 color 값 중 삭제처럼 위험한 동작에 쓰는 것은? 주요 동작은?</summary>
+            <p>danger (빨강). 주요 동작은 primary (파랑).</p>
+        </details>
+        <details>
+            <summary>7. 버튼 사이에 {' '} 를 넣는 이유는?</summary>
+            <p>JSX 는 태그 사이의 줄바꿈 공백을 없애기 때문에, 띄어쓰기가 필요하면 공백 문자열을 직접 넣는다.</p>
+        </details>
+        <details>
+            <summary>8. 같은 모양의 Card 여러 장을 만드는 방법은?</summary>
+            <p>데이터를 배열에 담고 map() 으로 Card 를 만든다. 각 Card 에 key(가능하면 id)를 붙인다.</p>
+        </details>
+
+        <h2>다음에 배울 것</h2>
+        <ul>
+            <li>reactstrap 의 다른 컴포넌트 (Form, Modal, Nav 등)</li>
+            <li>함수 props 로 자식이 부모의 state 바꾸기</li>
+        </ul>
+
+        <p><a href="./react_study.html">React 스터디 목록</a> | <a href="./react_study_05.html">← 5단락</a></p>
+    </body>
+</html>
