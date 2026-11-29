@@ -16,7 +16,7 @@
         <p><a href="./index.html">← 대문으로</a> | <a href="./react_study.html">React 스터디 목록</a> | <a href="./react_study_02.html">← 2단락</a></p>
         <h1>React 스터디 3단락 : props</h1>
         <p>
-            교재 : <strong>초보자를 위한 리액트 200제</strong> 예제 17~18 (실습은 <strong>Vite + React 19</strong>).<br/>
+            교재 : <strong>초보자를 위한 리액트 200제</strong> 예제 17~22 (실습은 <strong>Vite + React 19</strong>).<br/>
             실습 코드 : <a href="https://github.com/tiranoinpop/react_study">github.com/tiranoinpop/react_study</a><br/>
             <span class="add">보충</span> 표시는 공부 노트에 없던 내용을 보강한 부분이다.
         </p>
@@ -208,6 +208,163 @@ function Greeting({ message, count }: Props) { ... }
         </p>
 
         <!-- ============================================================ -->
+        <h2>3. 불린 props (예제 19)</h2>
+<pre><code>// src/R019_PropsBoolean.jsx
+class R019_PropsBoolean extends Component {
+    render () {
+        let {
+            BooleanTrueFalse
+        } = this.props                         // props 값을 render 안의 지역 변수로 꺼냄
+        return (
+            &lt;div style={{padding: "0px"}}&gt;
+                {BooleanTrueFalse ? '2. ' : '1. '}
+                {BooleanTrueFalse.toString()}
+            &lt;/div&gt;
+        )
+    }
+}
+
+// src/App.jsx
+&lt;PropsBoolean BooleanTrueFalse={false} /&gt;
+&lt;PropsBoolean BooleanTrueFalse /&gt;           // 값 없이 이름만 쓰면 true</code></pre>
+<pre><code>// 화면
+1. false
+2. true</code></pre>
+        <ul>
+            <li><code>let { BooleanTrueFalse } = this.props</code> 의 <code>BooleanTrueFalse</code> 는 props 값을 복사해 둔 <strong>render 안의 지역 변수</strong>다. 구조 분해라서 props 이름과 <strong>같은 이름</strong>으로 만들어진다</li>
+            <li>★ 속성 이름만 쓰고 값을 안 적으면 <strong><code>true</code></strong> 가 넘어간다. HTML 의 <code>&lt;input disabled&gt;</code> 와 같은 방식이다 <span class="add">보충</span></li>
+            <li>아예 안 쓰면 <code>undefined</code> 다. 그때 <code>.toString()</code> 을 부르면 <strong>에러</strong>가 나니 주의 (→ 예제 22 의 기본값으로 막을 수 있다) <span class="add">보충</span></li>
+        </ul>
+        <table>
+            <tr><th>App 에 쓴 것</th><th>넘어가는 값</th></tr>
+            <tr><td><code>BooleanTrueFalse={false}</code></td><td><code>false</code></td></tr>
+            <tr><td><code>BooleanTrueFalse</code></td><td><code>true</code></td></tr>
+            <tr><td>안 씀</td><td><code>undefined</code></td></tr>
+        </table>
+
+        <!-- ============================================================ -->
+        <h2>4. 객체형 props (예제 20)</h2>
+<pre><code>// src/R020_PropsObjVal.jsx
+class R020_PropsObjVal extends Component {
+    render() {
+        let {
+            ObjectJson
+        } = this.props
+        return (
+            &lt;div style={{padding: "0px"}}&gt;
+                {JSON.stringify(ObjectJson)}
+                &lt;br/&gt;
+                react : {ObjectJson.react} / twohundred : {ObjectJson.twohundred}
+            &lt;/div&gt;
+        )
+    }
+}
+
+// shape : 객체 안의 키마다 자료형을 적는다
+R020_PropsObjVal.propTypes = {
+    ObjectJson : datatype.shape({
+        react : datatype.string,
+        twohundred : datatype.number,
+    })
+}
+
+// src/App.jsx
+&lt;PropsObjVal ObjectJson={{react : "리액트", twohundred : 200}} /&gt;</code></pre>
+<pre><code>// 화면
+{"react":"리액트","twohundred":200}
+react : 리액트 / twohundred : 200</code></pre>
+        <ul>
+            <li>예제 18, 19 와 마찬가지로 <code>this.props</code> 에서 <strong>render 안의 지역 변수</strong>로 받아 쓴다</li>
+            <li>객체 자체는 화면에 못 그리므로 <code>JSON.stringify()</code> 로 문자열로 바꾸거나, <code>ObjectJson.react</code> 처럼 <strong>안의 값</strong>을 꺼내 그린다</li>
+            <li><code>datatype.object</code> 는 "객체이기만 하면 됨", <code>datatype.shape({...})</code> 는 <strong>객체 안의 키마다 자료형</strong>까지 적는다</li>
+        </ul>
+        <p class="tip">
+            👉 C 로 치면 <code>object</code> 는 <code>void *</code>, <code>shape</code> 는 <code>struct { char *react; int twohundred; }</code> 처럼 <strong>구조체 모양</strong>을 적어 둔 것이다.
+            책에서는 <code>twohundred : "200"</code>(문자열)을 넘겨 경고를 보여 주지만, React 19 에서는 경고가 나오지 않는다.
+        </p>
+
+        <!-- ============================================================ -->
+        <h2>5. 필수 props : isRequired (예제 21)</h2>
+<pre><code>// src/R021_PropsRequired.jsx
+class R021_PropsRequired extends Component {
+    render() {
+        let {
+            ReactString
+        } = this.props
+        return (
+            &lt;div style={{padding: "0px"}}&gt;
+                ReactString : {ReactString === undefined ? '(전달받지 못함 : undefined)' : ReactString}
+            &lt;/div&gt;
+        )
+    }
+}
+
+R021_PropsRequired.propTypes = {
+    ReactString : datatype.string.isRequired,     // 문자열 + 꼭 넘겨야 함
+}
+
+// src/App.jsx
+&lt;PropsRequired ReactString="리액트" /&gt;
+&lt;PropsRequired /&gt;                             // 빠뜨림</code></pre>
+<pre><code>// 화면
+ReactString : 리액트
+ReactString : (전달받지 못함 : undefined)</code></pre>
+        <ul>
+            <li><code>.isRequired</code> 는 자료형 <strong>대신</strong>이 아니라 자료형 <strong>뒤에 붙인다</strong>. <code>datatype.string.isRequired</code> = "문자열이어야 하고, <strong>반드시</strong> 넘겨야 한다"</li>
+            <li>값을 빠뜨리면 옛 React 에서는 콘솔에 경고가 나왔다. <strong>React 19 에서는 경고가 없고</strong> 그냥 <code>undefined</code> 가 된다</li>
+            <li>그래서 실습 코드에서는 <code>undefined</code> 인지 직접 검사해서 화면에 표시했다 <span class="add">보충</span></li>
+        </ul>
+
+        <!-- ============================================================ -->
+        <h2>6. props 기본값 : defaultProps (예제 22)</h2>
+<pre><code>// src/R022_PropsDefault.jsx
+class R022_PropsDefault extends Component {
+    render() {
+        let {
+            ReactString,
+            ReactNumber
+        } = this.props
+        return (
+            &lt;div style={{padding: "0px"}}&gt;
+                {ReactString}{ReactNumber}
+            &lt;/div&gt;
+        )
+    }
+}
+
+R022_PropsDefault.defaultProps = {
+    ReactString : "리액트",
+    ReactNumber : 400,
+}
+
+// src/App.jsx
+&lt;PropsDefault ReactNumber={200} /&gt;
+&lt;PropsDefault /&gt;</code></pre>
+<pre><code>// 화면
+리액트200        ← ReactString 은 기본값, ReactNumber 는 넘긴 값
+리액트400        ← 둘 다 기본값</code></pre>
+        <ul>
+            <li>상위 컴포넌트에서 값을 <strong>전달받지 못한 경우</strong> <code>defaultProps</code> 에 적은 기본값이 들어간다</li>
+            <li>넘긴 값이 있으면 넘긴 값이 이긴다 (<code>ReactNumber={200}</code> → 200)</li>
+            <li>기본값은 값이 <strong><code>undefined</code> 일 때만</strong> 들어간다. <code>null</code>, <code>0</code>, <code>""</code>, <code>false</code> 를 넘기면 그 값이 그대로 쓰인다 <span class="add">보충</span></li>
+        </ul>
+        <p class="tip">
+            <span class="add">보충</span> React 19 에서 <code>propTypes</code> 는 없어졌지만 <strong>클래스형 컴포넌트의 <code>defaultProps</code> 는 여전히 동작</strong>한다.
+            함수형 컴포넌트에서는 <code>defaultProps</code> 대신 <strong>매개변수 기본값</strong>을 쓴다.
+        </p>
+<pre><code>function PropsDefault({ ReactString = "리액트", ReactNumber = 400 }) {
+    return &lt;div&gt;{ReactString}{ReactNumber}&lt;/div&gt;
+}</code></pre>
+
+        <h3>정리 : props 에 붙이는 설정 3가지</h3>
+        <table>
+            <tr><th>설정</th><th>예</th><th>React 19 에서</th></tr>
+            <tr><td>자료형</td><td><code>propTypes = { a: datatype.string }</code></td><td>검사 안 함 (문서 역할만)</td></tr>
+            <tr><td>필수</td><td><code>datatype.string.isRequired</code></td><td>검사 안 함 (빠뜨리면 undefined)</td></tr>
+            <tr><td>기본값</td><td><code>defaultProps = { a: "x" }</code></td><td><strong>동작함</strong> (클래스형)</td></tr>
+        </table>
+
+        <!-- ============================================================ -->
         <h2>복습 퀴즈 (눌러서 답 확인)</h2>
         <details>
             <summary>1. this.props.message 에서 React 가 정한 이름과 내가 정한 이름은?</summary>
@@ -241,10 +398,29 @@ function Greeting({ message, count }: Props) { ... }
             <summary>8. 자식이 props 를 직접 바꾸면?</summary>
             <p>props 객체는 얼려져 있어서 에러가 난다. 바꿀 값은 지역 변수나 state 에 복사해서 쓴다.</p>
         </details>
+        <details>
+            <summary>9. &lt;PropsBoolean BooleanTrueFalse /&gt; 처럼 값 없이 이름만 쓰면?</summary>
+            <p>true 가 넘어간다. 아예 안 쓰면 undefined.</p>
+        </details>
+        <details>
+            <summary>10. datatype.object 와 datatype.shape({...}) 의 차이는?</summary>
+            <p>object 는 객체이기만 하면 되고, shape 는 객체 안의 키마다 자료형까지 정한다 (C 의 void * 와 struct 정의의 차이).</p>
+        </details>
+        <details>
+            <summary>11. isRequired 는 어디에 붙이나?</summary>
+            <p>자료형 뒤에 붙인다. datatype.string.isRequired = 문자열이고 반드시 넘겨야 함.</p>
+        </details>
+        <details>
+            <summary>12. defaultProps 의 기본값은 언제 들어가나? 0 이나 null 을 넘기면?</summary>
+            <p>값이 undefined 일 때만 들어간다. 0, null, "", false 를 넘기면 그 값이 그대로 쓰인다.</p>
+        </details>
+        <details>
+            <summary>13. React 19 에서 propTypes, isRequired, defaultProps 중 동작하는 것은?</summary>
+            <p>클래스형 컴포넌트의 defaultProps 만 동작한다. propTypes 와 isRequired 검사는 없어졌다. 함수형에서는 매개변수 기본값을 쓴다.</p>
+        </details>
 
         <h2>다음에 배울 것</h2>
         <ul>
-            <li>props 의 기본값 (<code>defaultProps</code>), 필수 props</li>
             <li><code>props.children</code> : 태그 사이에 넣은 내용 받기</li>
             <li>함수 props 로 자식이 부모의 state 바꾸기</li>
         </ul>
