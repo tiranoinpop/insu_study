@@ -167,9 +167,10 @@
             <thead><tr><th>분야</th><th>자료</th><th>비고</th></tr></thead>
             <tbody>
                 <tr><td data-th="분야">분산 시스템</td><td data-th="자료">『데이터 중심 애플리케이션 설계』 (마틴 클레프만, 위키북스)</td><td data-th="비고">번역된 1판으로 충분. 7·8장이 핵심</td></tr>
+                <tr><td data-th="분야">SQL</td><td data-th="자료">인프런 「데이터 분석 SQL Fundamentals」 (권철민)</td><td data-th="비고">회사 계정 수강 중. PostgreSQL, 14시간 · 1~4주차에 완강</td></tr>
                 <tr><td data-th="분야">React</td><td data-th="자료"><a href="https://ko.react.dev/learn">ko.react.dev/learn</a></td><td data-th="비고">React 공식 문서 (무료, 한국어)</td></tr>
                 <tr><td data-th="분야">TypeScript</td><td data-th="자료"><a href="https://ko.react.dev/learn/typescript">react.dev · Using TypeScript</a>, <a href="https://www.typescriptlang.org/docs/handbook/">TS Handbook</a></td><td data-th="비고">무료</td></tr>
-                <tr><td data-th="분야">Java</td><td data-th="자료">인프런 「김영한의 실전 자바 - 기본편」</td><td data-th="비고">유료. C/C++ 경험이 있으니 입문편은 생략</td></tr>
+                <tr><td data-th="분야">Java</td><td data-th="자료">인프런 「김영한의 실전 자바 - 기본편」</td><td data-th="비고">회사 계정 (SQL 완강 후 신청). C/C++ 경험이 있으니 입문편은 생략</td></tr>
                 <tr><td data-th="분야">Java 참고서</td><td data-th="자료">『자바의 정석』 (남궁성)</td><td data-th="비고">막힐 때 찾아보는 사전 용도</td></tr>
                 <tr><td data-th="분야">Spring</td><td data-th="자료">인프런 「스프링 입문 - 코드로 배우는 스프링 부트, 웹 MVC, DB 접근 기술」</td><td data-th="비고">무료</td></tr>
                 <tr><td data-th="분야">Spring 보충</td><td data-th="자료"><a href="https://spring.io/guides">spring.io/guides</a></td><td data-th="비고">공식 가이드</td></tr>
@@ -182,6 +183,8 @@
         <h2 class="phase">💡 운영 규칙</h2>
         <div class="tip">
             · 밀리면 <b>DDIA 진도를 줄인다</b>. 주말 실습(결과물)이 우선.<br>
+            · 1~4주 주말은 react.dev 와 SQL 강의를 반씩 (각 2.5시간). SQL 강의는 <b>1.5배속</b>, 아는 부분은 2배속.<br>
+            · 인프런 회사 계정은 한 번에 한 강의만 → <b>4주차까지 SQL 완강</b>해야 5주차 자바 강의를 시작할 수 있다.<br>
             · 4·8·12주차 끝에 결과물이 나왔는지만 점검하고 계획을 조정한다.<br>
             · 책 예제를 따라 치지 않는다. 매주 <b>작은 결과물 1개</b>만 직접 만든다.<br>
             · 노트 제목에 주차를 붙인다 (예 : W08 트랜잭션) → 그대로 이직 포트폴리오가 된다.
@@ -199,28 +202,33 @@
             var PLAN = [
                 {
                     phase: '1단계 (1~4주) : 이력서 마무리 + React 갈아타기 + DDIA 시작',
-                    goal: '4주 끝 점검 : 이력서 업데이트 완료, TypeScript Todo 앱 완성',
+                    goal: '4주 끝 점검 : 이력서 업데이트 완료, TypeScript Todo 앱 완성, SQL 강의 완강 (→ 5주차 자바 강의 신청 가능)',
                     weeks: [
                         { items: [
                             { id: 'w1-read', kind: '읽기', text: 'DDIA 1장 : 신뢰성 · 확장성 · 유지보수성' },
                             { id: 'w1-resume', kind: '기타', text: '이력서 수정안 잡코리아에 반영', sub: 'insu_study/이력서_수정안_20261213.md · ⚠ 확인 필요 항목 먼저 체크' },
                             { id: 'w1-prac', kind: '실습', text: 'react.dev : Quick Start, Thinking in React' },
+                            { id: 'w1-sql', kind: '실습', text: 'SQL Fundamentals : 섹션 1~3 (환경 구축, 조인 메커니즘, Outer · Non Equi · Cross 조인)', sub: '약 3시간 → 1.5배속 약 2시간' },
                             { id: 'w1-out', kind: '결과물', text: '잡코리아 이력서 업데이트 완료' }
                         ]},
                         { items: [
                             { id: 'w2-read', kind: '읽기', text: 'DDIA 2장 : 데이터 모델과 질의 언어 (훑기)' },
                             { id: 'w2-prac', kind: '실습', text: 'react.dev : Describing the UI, Adding Interactivity' },
+                            { id: 'w2-sql', kind: '실습', text: 'SQL Fundamentals : 섹션 4~5 (Date · Timestamp · Interval, Group by 와 집계 함수)', sub: '약 3시간 → 1.5배속 약 2시간' },
                             { id: 'w2-out', kind: '결과물', text: '클릭하면 상태가 바뀌는 컴포넌트 3개' }
                         ]},
                         { items: [
                             { id: 'w3-read', kind: '읽기', text: 'DDIA 3장 : 저장소와 검색 (B-Tree, LSM)' },
                             { id: 'w3-prac', kind: '실습', text: 'react.dev : Managing State' },
+                            { id: 'w3-sql', kind: '실습', star: true, text: 'SQL Fundamentals : 섹션 6~7 (Analytic SQL 순위, 집계 Analytic 과 Window)', sub: '약 3시간 10분 → 1.5배속 약 2시간. 윈도우 함수는 면접 · 실무 단골' },
                             { id: 'w3-out', kind: '결과물', text: 'Todo 앱 직접 만들기' }
                         ]},
                         { items: [
                             { id: 'w4-read', kind: '읽기', text: 'DDIA 4장 : 부호화와 발전 (훑기)' },
                             { id: 'w4-prac', kind: '실습', text: 'react.dev : Escape Hatches (useEffect, useRef) + Using TypeScript' },
                             { id: 'w4-out', kind: '결과물', text: 'Todo 앱 TypeScript 로 변환 → React 일단 마무리' },
+                            { id: 'w4-sql', kind: '실습', text: 'SQL Fundamentals : 섹션 8~10 (lead/lag · first/last_value, 부록 서브 쿼리)', sub: '약 4시간 40분 → 1.5배속 약 3시간' },
+                            { id: 'w4-sql-done', kind: '기타', star: true, text: '인프런 SQL 강의 완강 처리 확인 → 실전 자바 기본편 수강 신청', sub: '회사 계정은 수강 중인 강의가 있으면 새 강의 신청 불가' },
                             { id: 'w4-check', kind: '기타', text: '4주 점검 : 계획 조정' }
                         ]}
                     ]
