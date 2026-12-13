@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<!-- 커리어 공부 계획 체크리스트 (주 8시간, 2026-12-14 시작)
+     - 체크 상태는 이 기기의 브라우저(localStorage)에만 저장된다. 폰과 PC 는 따로 기억한다.
+     - 모든 기기에 똑같이 보이게 하려면 아래 PLAN 데이터에서 해당 항목에 done: true 를 붙여 커밋한다.
+     - 항목을 추가/수정하려면 PLAN 배열만 고치면 된다. id 는 한 번 정하면 바꾸지 않는다 (체크 기록이 id 로 저장됨). -->
+<html lang="ko">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>공부 계획 체크리스트</title>
+        <style>
+            body {
+                max-width: 960px;
+                margin: 0 auto;
+                padding: 0 16px 48px;
+                font-family: 'Malgun Gothic', sans-serif;
+                line-height: 1.6;
+                color: #222;
+                background-color: #fff;
+            }
+            h1 { border-bottom: 3px solid #222; padding-right: 48px; }
+            .back { font-size: 14px; }
+            .lead { color: #555; font-size: 14px; margin-top: 0; }
+
+            /* ===== 전체 진행률 ===== */
+            .summary {
+                position: sticky;
+                top: 0;
+                z-index: 10;
+                background-color: inherit;
+                padding: 10px 0;
+                border-bottom: 1px solid #ddd;
+            }
+            body .summary { background-color: #fff; }
+            .bar { height: 12px; border-radius: 6px; background-color: #e6e8ee; overflow: hidden; }
+            .bar > span { display: block; height: 100%; width: 0; background-color: #3a6ff7; transition: width .3s; }
+            .summary .nums { display: flex; justify-content: space-between; font-size: 14px; margin-top: 4px; }
+            .summary .nums b { color: #3a6ff7; }
+
+            /* ===== 단계 / 주차 ===== */
+            h2.phase { margin: 32px 0 4px; font-size: 19px; }
+            .phase-goal { margin: 0 0 12px; font-size: 14px; color: #555; }
+            .week {
+                border: 1px solid #ccc;
+                border-radius: 10px;
+                margin-bottom: 12px;
+                overflow: hidden;
+            }
+            .week.now { border: 2px solid #3a6ff7; }
+            .week.complete { border-color: #4cae6e; }
+            .week summary {
+                list-style: none;
+                cursor: pointer;
+                padding: 12px 14px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+            .week summary::-webkit-details-marker { display: none; }
+            .week summary .wk { font-weight: bold; font-size: 16px; }
+            .week summary .date { font-size: 13px; color: #666; }
+            .week summary .tag {
+                font-size: 12px; padding: 1px 8px; border-radius: 10px;
+                background-color: #3a6ff7; color: #fff;
+            }
+            .week summary .cnt { margin-left: auto; font-size: 13px; color: #666; }
+            .week.complete summary .cnt { color: #2b8a4b; font-weight: bold; }
+            .week ul { list-style: none; margin: 0; padding: 0 14px 12px; }
+            .week li { border-top: 1px solid #eee; }
+            .week label {
+                display: flex;
+                gap: 10px;
+                align-items: flex-start;
+                padding: 10px 0;
+                cursor: pointer;
+                min-width: 0;
+                overflow-wrap: anywhere;
+            }
+            .week input[type="checkbox"] {
+                flex: none;
+                width: 22px;
+                height: 22px;
+                margin: 1px 0 0;
+                accent-color: #3a6ff7;
+            }
+            .item-kind {
+                flex: none;
+                font-size: 12px;
+                padding: 1px 6px;
+                border-radius: 4px;
+                background-color: #eef1f7;
+                color: #445;
+                margin-top: 2px;
+            }
+            .item-text small { display: block; color: #777; font-size: 12px; }
+            li.checked .item-text { color: #999; text-decoration: line-through; }
+            .star { color: #d98e00; }
+
+            /* ===== 자료 표 ===== */
+            table { width: 100%; border-collapse: collapse; font-size: 14px; }
+            th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+            th { background-color: #f3f4f7; }
+            .tip { background-color: #fff8db; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+            .tools { margin-top: 24px; font-size: 13px; }
+            .tools button { font-size: 13px; padding: 4px 10px; cursor: pointer; }
+
+            @media (max-width: 600px) {
+                h1 { font-size: 23px; }
+                table, thead, tbody, tr, th, td { display: block; }
+                thead { display: none; }
+                tr { border: 1px solid #ccc; border-radius: 8px; margin-bottom: 8px; }
+                td { border: none; border-bottom: 1px solid #eee; }
+                td:last-child { border-bottom: none; }
+                td::before { content: attr(data-th); display: block; font-size: 12px; color: #888; }
+            }
+
+            /* ===== 다크 모드 (js/theme.js 가 data-theme 를 붙임) ===== */
+            [data-theme="dark"] body .summary { background-color: #16181d; border-bottom-color: #3a3f47; }
+            [data-theme="dark"] .lead, [data-theme="dark"] .phase-goal { color: #aaa; }
+            [data-theme="dark"] .bar { background-color: #2b2f36; }
+            [data-theme="dark"] .bar > span { background-color: #6f95ff; }
+            [data-theme="dark"] .summary .nums b { color: #8ab4ff; }
+            [data-theme="dark"] .week { border-color: #3a3f47; }
+            [data-theme="dark"] .week.now { border-color: #6f95ff; }
+            [data-theme="dark"] .week.complete { border-color: #4cc27a; }
+            [data-theme="dark"] .week li { border-top-color: #2c3038; }
+            [data-theme="dark"] .week summary .date,
+            [data-theme="dark"] .week summary .cnt { color: #999; }
+            [data-theme="dark"] .week.complete summary .cnt { color: #4cc27a; }
+            [data-theme="dark"] .item-kind { background-color: #23262d; color: #bbb; }
+            [data-theme="dark"] .item-text small { color: #999; }
+            [data-theme="dark"] li.checked .item-text { color: #777; }
+            [data-theme="dark"] .star { color: #f0b400; }
+            [data-theme="dark"] .tip { background-color: #3a3115; }
+            @media (max-width: 600px) {
+                [data-theme="dark"] tr { border-color: #3a3f47; background-color: #1d2026; }
+                [data-theme="dark"] td { border-bottom-color: #2c3038; }
+            }
+        </style>
+        <link href="./css/theme.css" rel="stylesheet">
+        <script src="./js/theme.js"></script>
+    </head>
+    <body>
+        <p class="back"><a href="./index.html">← 공부방으로</a></p>
+        <h1>공부 계획 체크리스트</h1>
+        <p class="lead">
+            목표 : 레거시 모더나이제이션 / 미션크리티컬 플랫폼 엔지니어<br>
+            주 8시간 (평일 1시간 × 3회 읽기 + 주말 5시간 실습) · 2026-12-14 시작
+        </p>
+
+        <div class="summary">
+            <div class="bar"><span id="barFill"></span></div>
+            <div class="nums">
+                <span>전체 <b id="pct">0%</b> (<span id="doneCnt">0</span> / <span id="allCnt">0</span>)</span>
+                <span id="nowText"></span>
+            </div>
+        </div>
+
+        <main id="plan"></main>
+
+        <h2 class="phase">📅 4~6개월 (대략적인 방향)</h2>
+        <div id="later"></div>
+
+        <h2 class="phase">📚 학습 자료</h2>
+        <table>
+            <thead><tr><th>분야</th><th>자료</th><th>비고</th></tr></thead>
+            <tbody>
+                <tr><td data-th="분야">분산 시스템</td><td data-th="자료">『데이터 중심 애플리케이션 설계』 (마틴 클레프만, 위키북스)</td><td data-th="비고">번역된 1판으로 충분. 7·8장이 핵심</td></tr>
+                <tr><td data-th="분야">React</td><td data-th="자료"><a href="https://ko.react.dev/learn">ko.react.dev/learn</a></td><td data-th="비고">React 공식 문서 (무료, 한국어)</td></tr>
+                <tr><td data-th="분야">TypeScript</td><td data-th="자료"><a href="https://ko.react.dev/learn/typescript">react.dev · Using TypeScript</a>, <a href="https://www.typescriptlang.org/docs/handbook/">TS Handbook</a></td><td data-th="비고">무료</td></tr>
+                <tr><td data-th="분야">Java</td><td data-th="자료">인프런 「김영한의 실전 자바 - 기본편」</td><td data-th="비고">유료. C/C++ 경험이 있으니 입문편은 생략</td></tr>
+                <tr><td data-th="분야">Java 참고서</td><td data-th="자료">『자바의 정석』 (남궁성)</td><td data-th="비고">막힐 때 찾아보는 사전 용도</td></tr>
+                <tr><td data-th="분야">Spring</td><td data-th="자료">인프런 「스프링 입문 - 코드로 배우는 스프링 부트, 웹 MVC, DB 접근 기술」</td><td data-th="비고">무료</td></tr>
+                <tr><td data-th="분야">Spring 보충</td><td data-th="자료"><a href="https://spring.io/guides">spring.io/guides</a></td><td data-th="비고">공식 가이드</td></tr>
+                <tr><td data-th="분야">Kubernetes</td><td data-th="자료"><a href="https://kubernetes.io/ko/docs/tutorials/">kubernetes.io 튜토리얼</a></td><td data-th="비고">공식, 한국어 있음 (4개월차)</td></tr>
+                <tr><td data-th="분야">AWS</td><td data-th="자료">AWS Skill Builder · SAA 준비 과정</td><td data-th="비고">무료 과정 있음 (5개월차)</td></tr>
+                <tr><td data-th="분야">리눅스 시스템</td><td data-th="자료">『The Linux Programming Interface』 (Michael Kerrisk)</td><td data-th="비고">원서. IPC·동기화 장 위주로 사전처럼</td></tr>
+            </tbody>
+        </table>
+
+        <h2 class="phase">💡 운영 규칙</h2>
+        <div class="tip">
+            · 밀리면 <b>DDIA 진도를 줄인다</b>. 주말 실습(결과물)이 우선.<br>
+            · 4·8·12주차 끝에 결과물이 나왔는지만 점검하고 계획을 조정한다.<br>
+            · 책 예제를 따라 치지 않는다. 매주 <b>작은 결과물 1개</b>만 직접 만든다.<br>
+            · 노트 제목에 주차를 붙인다 (예 : W08 트랜잭션) → 그대로 이직 포트폴리오가 된다.
+        </div>
+
+        <div class="tools">
+            체크 기록은 이 기기의 브라우저에만 저장됩니다 (폰 / PC 따로).
+            <button type="button" id="resetBtn">이 기기의 체크 모두 지우기</button>
+        </div>
+
+        <script>
+            // ===== 계획 데이터 : 여기만 고치면 화면이 바뀐다 =====
+            // kind : 읽기 / 실습 / 결과물 / 기타,  star : 핵심 항목,  done : true 면 모든 기기에서 체크된 상태로 시작
+            var START = new Date(2026, 11, 14);   // 1주차 월요일 (월은 0부터 : 11 = 12월)
+            var PLAN = [
+                {
+                    phase: '1단계 (1~4주) : 이력서 마무리 + React 갈아타기 + DDIA 시작',
+                    goal: '4주 끝 점검 : 이력서 업데이트 완료, TypeScript Todo 앱 완성',
+                    weeks: [
+                        { items: [
+                            { id: 'w1-read', kind: '읽기', text: 'DDIA 1장 : 신뢰성 · 확장성 · 유지보수성' },
+                            { id: 'w1-resume', kind: '기타', text: '이력서 수정안 잡코리아에 반영', sub: 'insu_study/이력서_수정안_20261213.md · ⚠ 확인 필요 항목 먼저 체크' },
+                            { id: 'w1-prac', kind: '실습', text: 'react.dev : Quick Start, Thinking in React' },
+                            { id: 'w1-out', kind: '결과물', text: '잡코리아 이력서 업데이트 완료' }
+                        ]},
+                        { items: [
+                            { id: 'w2-read', kind: '읽기', text: 'DDIA 2장 : 데이터 모델과 질의 언어 (훑기)' },
+                            { id: 'w2-prac', kind: '실습', text: 'react.dev : Describing the UI, Adding Interactivity' },
+                            { id: 'w2-out', kind: '결과물', text: '클릭하면 상태가 바뀌는 컴포넌트 3개' }
+                        ]},
+                        { items: [
+                            { id: 'w3-read', kind: '읽기', text: 'DDIA 3장 : 저장소와 검색 (B-Tree, LSM)' },
+                            { id: 'w3-prac', kind: '실습', text: 'react.dev : Managing State' },
+                            { id: 'w3-out', kind: '결과물', text: 'Todo 앱 직접 만들기' }
+                        ]},
+                        { items: [
+                            { id: 'w4-read', kind: '읽기', text: 'DDIA 4장 : 부호화와 발전 (훑기)' },
+                            { id: 'w4-prac', kind: '실습', text: 'react.dev : Escape Hatches (useEffect, useRef) + Using TypeScript' },
+                            { id: 'w4-out', kind: '결과물', text: 'Todo 앱 TypeScript 로 변환 → React 일단 마무리' },
+                            { id: 'w4-check', kind: '기타', text: '4주 점검 : 계획 조정' }
+                        ]}
+                    ]
+                },
+                {
+                    phase: '2단계 (5~8주) : Java 본격 시작 + DDIA 핵심부',
+                    goal: '8주 끝 점검 : 실무 트랜잭션 경험 ↔ DDIA 7장 비교 글',
+                    weeks: [
+                        { items: [
+                            { id: 'w5-read', kind: '읽기', text: 'DDIA 5장 : 복제 (전반)' },
+                            { id: 'w5-prac', kind: '실습', text: '실전 자바 기본편 : 클래스, 객체, 생성자' },
+                            { id: 'w5-out', kind: '결과물', text: 'C++ 과 다른 점 정리 노트' }
+                        ]},
+                        { items: [
+                            { id: 'w6-read', kind: '읽기', text: 'DDIA 5장 : 복제 (후반)' },
+                            { id: 'w6-prac', kind: '실습', text: '실전 자바 : 접근제어, static, final, 상속' }
+                        ]},
+                        { items: [
+                            { id: 'w7-read', kind: '읽기', text: 'DDIA 6장 : 파티셔닝' },
+                            { id: 'w7-prac', kind: '실습', text: '실전 자바 : 다형성, 추상클래스, 인터페이스' },
+                            { id: 'w7-out', kind: '결과물', text: '『객체지향의 사실과 오해』와 연결해 정리' }
+                        ]},
+                        { items: [
+                            { id: 'w8-read', kind: '읽기', star: true, text: 'DDIA 7장 : 트랜잭션 (전반)' },
+                            { id: 'w8-prac', kind: '실습', text: '실전 자바 마무리 + 컬렉션 (List / Map)' },
+                            { id: 'w8-out', kind: '결과물', star: true, text: '실무 트랜잭션 경험 ↔ 7장 개념 비교 글' },
+                            { id: 'w8-check', kind: '기타', text: '8주 점검 : 계획 조정' }
+                        ]}
+                    ]
+                },
+                {
+                    phase: '3단계 (9~12주) : Spring + 분산 시스템의 장애',
+                    goal: '12주 끝 점검 : 프론트 + 백엔드가 동작하는 첫 풀스택 앱',
+                    weeks: [
+                        { items: [
+                            { id: 'w9-read', kind: '읽기', star: true, text: 'DDIA 7장 후반 : 격리 수준, 직렬성' },
+                            { id: 'w9-prac', kind: '실습', text: '스프링 입문 : 프로젝트 생성, 웹 MVC' }
+                        ]},
+                        { items: [
+                            { id: 'w10-read', kind: '읽기', star: true, text: 'DDIA 8장 : 분산 시스템의 골칫거리' },
+                            { id: 'w10-prac', kind: '실습', text: '스프링 입문 : 회원 관리 예제, DB 접근' }
+                        ]},
+                        { items: [
+                            { id: 'w11-read', kind: '읽기', text: 'DDIA 9장 : 일관성과 합의' },
+                            { id: 'w11-prac', kind: '실습', text: '스프링 입문 마무리 : JPA, AOP' }
+                        ]},
+                        { items: [
+                            { id: 'w12-read', kind: '읽기', text: '복습 주간 (5~9장 노트 다시 보기)' },
+                            { id: 'w12-prac', kind: '실습', text: '미니 프로젝트 : Spring API + 4주차 React Todo 연결' },
+                            { id: 'w12-out', kind: '결과물', text: '첫 풀스택 앱 동작' },
+                            { id: 'w12-check', kind: '기타', text: '12주 점검 : 4~6개월 계획 구체화' }
+                        ]}
+                    ]
+                }
+            ];
+            var LATER = [
+                { id: 'm4', kind: '4개월차', text: 'Docker 로 미니 프로젝트 배포 + Kubernetes 기초' },
+                { id: 'm5a', kind: '5개월차', text: 'AWS SAA 자격증 준비 · 취득' },
+                { id: 'm5b', kind: '5개월차', text: '장애 분석 글 1편 : 실무 Deadlock 사례를 고객 정보 없이 재현 코드로' },
+                { id: 'm6a', kind: '6개월차', text: '포트폴리오 : 트랜잭션 트레이스 시각화 (C 트레이스 → Spring → React, 데드락 사이클 탐지)' },
+                { id: 'm6b', kind: '6개월차', text: '이직 시장 탐색 시작' }
+            ];
+
+            // ===== 저장 (localStorage 가 막혀 있어도 화면은 정상 동작) =====
+            var KEY = 'studyPlanChecks';
+            function load() {
+                try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
+            }
+            function store(map) {
+                try { localStorage.setItem(KEY, JSON.stringify(map)); } catch (e) {}
+            }
+            var checks = load();
+            var defaults = {};
+            function isDone(item) {
+                return item.id in checks ? checks[item.id] : !!item.done;
+            }
+
+            // ===== 날짜 =====
+            function addDays(d, n) { var r = new Date(d); r.setDate(r.getDate() + n); return r; }
+            function md(d) { return (d.getMonth() + 1) + '/' + d.getDate(); }
+            var today = new Date(); today.setHours(0, 0, 0, 0);
+            var nowWeek = Math.floor((today - START) / (7 * 24 * 3600 * 1000)) + 1;
+
+            // ===== 그리기 =====
+            function itemHtml(item) {
+                defaults[item.id] = !!item.done;
+                var done = isDone(item);
+                return '<li class="' + (done ? 'checked' : '') + '">' +
+                    '<label><input type="checkbox" data-id="' + item.id + '"' + (done ? ' checked' : '') + '>' +
+                    '<span class="item-kind">' + item.kind + '</span>' +
+                    '<span class="item-text">' + (item.star ? '<span class="star">⭐ </span>' : '') + item.text +
+                    (item.sub ? '<small>' + item.sub + '</small>' : '') + '</span></label></li>';
+            }
+
+            var html = '', wn = 0;
+            PLAN.forEach(function (ph) {
+                html += '<h2 class="phase">' + ph.phase + '</h2><p class="phase-goal">' + ph.goal + '</p>';
+                ph.weeks.forEach(function (wk) {
+                    wn++;
+                    var from = addDays(START, (wn - 1) * 7), to = addDays(from, 6);
+                    var isNow = wn === nowWeek;
+                    html += '<details class="week' + (isNow ? ' now' : '') + '" data-week="' + wn + '">' +
+                        '<summary><span class="wk">' + wn + '주차</span>' +
+                        '<span class="date">' + md(from) + ' ~ ' + md(to) + '</span>' +
+                        (isNow ? '<span class="tag">이번 주</span>' : '') +
+                        '<span class="cnt"></span></summary><ul>' +
+                        wk.items.map(itemHtml).join('') + '</ul></details>';
+                });
+            });
+            document.getElementById('plan').innerHTML = html;
+            document.getElementById('later').innerHTML =
+                '<details class="week" open data-week="later"><summary><span class="wk">4~6개월</span><span class="cnt"></span></summary><ul>' +
+                LATER.map(itemHtml).join('') + '</ul></details>';
+
+            // 처음 열 때 : 이번 주(아직 시작 전이면 1주차)를 펼친다
+            var openWk = document.querySelector('.week.now') || document.querySelector('.week[data-week="1"]');
+            if (openWk) openWk.open = true;
+            document.getElementById('nowText').textContent =
+                nowWeek < 1 ? '시작 전 (' + md(START) + ' 시작)' : nowWeek > wn ? '12주 계획 종료' : '지금 ' + nowWeek + '주차';
+
+            function refresh() {
+                var boxes = document.querySelectorAll('#plan input, #later input');
+                var all = boxes.length, done = 0;
+                boxes.forEach(function (b) { if (b.checked) done++; });
+                var pct = all ? Math.round(done * 100 / all) : 0;
+                document.getElementById('barFill').style.width = pct + '%';
+                document.getElementById('pct').textContent = pct + '%';
+                document.getElementById('doneCnt').textContent = done;
+                document.getElementById('allCnt').textContent = all;
+                document.querySelectorAll('.week').forEach(function (w) {
+                    var bs = w.querySelectorAll('input'), d = 0;
+                    bs.forEach(function (b) { if (b.checked) d++; });
+                    w.querySelector('.cnt').textContent = (d === bs.length ? '✅ ' : '') + d + ' / ' + bs.length;
+                    w.classList.toggle('complete', d === bs.length);
+                });
+            }
+
+            document.addEventListener('change', function (e) {
+                var b = e.target;
+                if (!b.matches || !b.matches('input[data-id]')) return;
+                var id = b.getAttribute('data-id');
+                if (b.checked === defaults[id]) delete checks[id]; else checks[id] = b.checked;
+                store(checks);
+                b.closest('li').classList.toggle('checked', b.checked);
+                refresh();
+            });
+
+            document.getElementById('resetBtn').addEventListener('click', function () {
+                if (!confirm('이 기기에 저장된 체크를 모두 지울까요?')) return;
+                checks = {};
+                store(checks);
+                document.querySelectorAll('input[data-id]').forEach(function (b) {
+                    b.checked = defaults[b.getAttribute('data-id')];
+                    b.closest('li').classList.toggle('checked', b.checked);
+                });
+                refresh();
+            });
+
+            refresh();
+        </script>
+    </body>
+</html>
